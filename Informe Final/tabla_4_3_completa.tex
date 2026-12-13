@@ -1,0 +1,24 @@
+% Tabla 4.3 completa: Ventanas docentes promedio del horario final con franjas fijas (E2)
+% Datos 300 s de SA, ILS, VNS e ITS: experimento del 29-11-2026 (3 semillas, mismo script y equipo),
+% archivos notebooks/resultados/experimento_2026-11-28/{sa,ils,vns,its}_fijas_w1_T300_s{1,2,3}.json
+%
+% Detalle por semilla (s1, s2, s3) con 300 s:
+%   GA   21, 20, 15  -> 18,7      SA  44, 32, 35 -> 37,0
+%   ALNS 16, 12, 20  -> 16,0      ILS 17, 13, 23 -> 17,7
+%   VNS  18, 22, 22  -> 20,7      ITS 54, 53, 47 -> 51,3
+%   Las 12 ejecuciones nuevas: 3/3 factibles, 92 % de bloques dobles.
+
+Método & Horarios factibles & Ventanas promedio & Ventanas promedio \\
+       & con 30\,s          & con 30\,s         & con 300\,s \\
+\midrule
+CP-SAT (16 hilos)            & 3/3   & 3   & 1 (óptimo) \\
+GA (algoritmo genético)      & 10/10 & 31  & 19 \\
+ALNS (vecindarios grandes)   & 10/10 & 35  & 16 \\
+SA (recocido simulado)       & 10/10 & 43  & 37 \\
+ILS (búsqueda local iterada) & 9/10  & 57  & 18 \\
+VNS (vecindario variable)    & 10/10 & 65  & 21 \\
+ITS (búsqueda tabú iterada)  & 10/10 & 71  & 51 \\
+CP-SAT (1 hilo)              & 3/3   & 125 & 102 \\
+
+% Fuente sugerida:
+% Fuente: Experimentos del 28 y 29 de noviembre de 2026. Con 300 s: 3 semillas por metaheurística y 1 ejecución de CP-SAT.

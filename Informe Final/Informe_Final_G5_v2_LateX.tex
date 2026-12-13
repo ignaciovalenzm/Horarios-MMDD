@@ -1,0 +1,1754 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Codificación, idioma y tipografía ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{tgtermes}
+\usepackage[scale=0.90]{tgheros}
+\usepackage[scale=0.92]{tgcursor}
+\DeclareMathOperator*{\argmax}{arg\,m\acute{a}x}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\occ}{occ}
+\DeclareMathOperator{\pos}{pos}
+\DeclareMathOperator{\Unif}{Unif}
+\newcommand{\modop}{\,\mathrm{m\acute{o}d}\,}
+\newcommand{\maxop}{\mathrm{m\acute{a}x}}
+\newcommand{\minop}{\mathrm{m\acute{\imath}n}}
+
+% --- Diseño de página, espaciado y encabezados ---
+\usepackage[a4paper,margin=2.5cm,headheight=15pt,footskip=26pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\usepackage{fancyhdr}
+\fancypagestyle{mainstyle}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \fancyhead[R]{\thepage}
+  \fancyfoot[L]{\footnotesize Taller de Gestión de Operaciones, Ingeniería Civil Industrial, Facultad de Ingeniería, Universidad de Concepción}
+}
+\fancypagestyle{frontstyle}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \fancyfoot[L]{\footnotesize Taller de Gestión de Operaciones, Ingeniería Civil Industrial, Facultad de Ingeniería, Universidad de Concepción}
+}
+
+% --- Títulos e Índice ---
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{0pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+\usepackage{tocloft}
+\tocloftpagestyle{frontstyle}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftsubsubsecaftersnum}{.}
+\renewcommand{\cftsecdotsep}{\cftnodots}
+\setlength{\cftbeforesecskip}{6pt}
+\setlength{\cftbeforesubsecskip}{3pt}
+\setlength{\cftbeforesubsubsecskip}{2pt}
+
+% --- Tablas, listas y flotantes ---
+\usepackage{booktabs,tabularx,array,makecell,multirow}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist[itemize]{label=\raisebox{0.15ex}{\tiny$\blacksquare$}, leftmargin=1.5em, itemsep=2pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=2pt, topsep=2pt}
+
+% --- Leyendas y fuentes (tamaño 10 en negrita y centrado, según norma) ---
+\usepackage{caption}
+\DeclareCaptionFont{tenpt}{\fontsize{10}{12}\selectfont}
+\captionsetup{
+  font=tenpt,
+  labelfont=bf,
+  textfont=bf,
+  labelsep=space,
+  justification=centering,
+  skip=3pt,
+  belowskip=0pt
+}
+\newcommand{\fuente}[1]{{\centering\fontsize{10}{12}\selectfont\singlespacing Fuente: #1\par}}
+
+% --- Numeración por sección ---
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+
+% --- Algoritmos ---
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\numberwithin{algorithm}{section}
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Salida:}}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill{\footnotesize\sffamily // #1}}
+\captionsetup[algorithm]{
+  font=small,
+  labelfont=bf,
+  textfont=normalfont,
+  labelsep=space,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+% --- Gráficos TikZ y pgfplots ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,patterns,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Paleta de colores ---
+\definecolor{udeccolor}{HTML}{1F3A5F}
+\definecolor{cazul}{HTML}{2A78D6}
+\definecolor{cverde}{HTML}{1BAF7A}
+\definecolor{calns}{HTML}{EDA100}
+\definecolor{crojo}{HTML}{E34948}
+\definecolor{csin}{HTML}{A3A29B}
+\definecolor{gris}{HTML}{C9C8C2}
+\definecolor{gristexto}{HTML}{52514E}
+\definecolor{cgrupo}{HTML}{F1F0EC}
+\definecolor{cajaazulbg}{HTML}{EEF3F8}
+\definecolor{cajarojobg}{HTML}{FDF0F0}
+\definecolor{cajaverdebg}{HTML}{EAF7F1}
+
+% --- Enlaces ---
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\urlstyle{rm}
+
+% --- Macro para nombres de archivo ---
+\newcommand{\arch}[1]{{\ttfamily\small\def\_{\textunderscore\allowbreak}#1}}
+
+\begin{document}
+
+% =============================================================================
+% PORTADA
+% =============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{flushleft}
+\includegraphics[width=5.6cm]{imagenes/p01_img1.png}
+\end{flushleft}
+
+\vspace{2.4cm}
+
+\begin{center}
+{\fontsize{14.3}{18}\selectfont Taller de Gestión de Operaciones, Ingeniería Civil Industrial\par}
+
+\vspace{1.2cm}
+
+{\fontsize{17.2}{23}\selectfont\bfseries\color{udeccolor}
+Desarrollo de una herramienta de apoyo algorítmico para la\\
+programación de horarios de clases en el Colegio Madres\\
+Dominicas, Concepción\par}
+
+\vspace{1.0cm}
+
+{\fontsize{15.9}{20}\selectfont\bfseries\color{udeccolor} Proyecto Timetabling\par}
+
+\vspace{1.1cm}
+
+{\fontsize{14.3}{18}\selectfont\itshape INFORME FINAL\par}
+\end{center}
+
+\vfill
+
+\hspace*{0.46\textwidth}%
+\begin{minipage}{0.54\textwidth}
+\singlespacing
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}ll@{}}
+\textbf{Integrantes:} & Carlos Pacheco \\
+                      & Ignacio Valenzuela \\
+                      & Matías Rocha \\
+\multicolumn{2}{@{}l}{\textbf{Grupo:} 5} \\
+\multicolumn{2}{@{}l}{\textbf{Asignatura:} Taller de Gestión de Operaciones} \\
+\multicolumn{2}{@{}l}{\textbf{Profesor:} Eduardo Salazar Hornig} \\
+\multicolumn{2}{@{}l}{\textbf{Semestre:} 2026-2} \\
+\end{tabular}
+\end{minipage}
+
+\vspace{1.1cm}
+
+\noindent 28 de noviembre de 2026
+\end{titlepage}
+
+% =============================================================================
+% SUMARIO
+% =============================================================================
+\clearpage
+\pagenumbering{roman}
+\pagestyle{frontstyle}
+
+\section*{Sumario}
+
+El presente Informe Final documenta el diseño, la implementación y la validación de una herramienta de apoyo algorítmico para programar el horario de clases del Colegio Carmela Romero de Espinosa, Madres Dominicas de Concepción, desarrollada en la asignatura Taller de Gestión de Operaciones. Hoy la Unidad Técnico-Pedagógica (UTP) arma el horario semanal a mano en planillas de cálculo, lo que demanda semanas de trabajo y deja espacio a cruces de recursos. Al revisar el horario oficial 2026 con el validador del proyecto se detectan 33 incumplimientos de reglas obligatorias (30 choques de docentes y 3 asignaturas repetidas en un mismo día) y 120 ventanas docentes por semana, es decir, bloques libres de un profesor entre dos de sus clases.
+
+La solución abarca los 24 cursos de 1° básico a 4° medio, 37 docentes y 930 bloques semanales, e incluye la co-docencia de English skills y de Artes/Música, las jornadas distintas de cada ciclo, los recintos compartidos y los electivos de 3° y 4° medio, que deben coincidir en los cursos A y B. Sobre una misma representación en sesiones dobles de 90 minutos y simples de 45 minutos se desarrollan dos enfoques: un modelo exacto de programación lineal entera, resuelto con el solver CP-SAT, y un motor propio en Python que combina una heurística constructiva voraz con seis metaheurísticas de mejora (ILS, ITS, SA, VNS, ALNS y GA). Ambos se integran en un prototipo web que permite consultar los horarios por curso, docente, sala y bloque, auditar las restricciones, editar la dotación y descargar los horarios en Excel, PDF y Word.
+
+En un experimento de 312 ejecuciones, todos los métodos obtienen horarios sin choques en pocos segundos: el recocido simulado tarda 0,22~s (mediana) y CP-SAT con 16 hilos, 0,40~s. Al minimizar las ventanas, CP-SAT reduce el total semanal de 120 (horario oficial) a una sola ventana en todo el colegio y demuestra en 127~s que no existe un horario mejor; las mejores metaheurísticas quedan entre 16 y 19 ventanas en 300~s. La herramienta elimina los conflictos operativos, reduce en 89,25 horas cronológicas semanales el tiempo de espera de los docentes y ofrece un proceso auditable y sin costo de licencias para programar el año 2027.
+
+% =============================================================================
+% ÍNDICE
+% =============================================================================
+\clearpage
+\renewcommand{\contentsname}{Índice}
+{\singlespacing
+\tableofcontents
+}
+
+% =============================================================================
+% CAPÍTULO 1: INTRODUCCIÓN
+% =============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{mainstyle}
+
+\section{Introducción}
+
+El presente documento constituye el Informe Final del proyecto desarrollado en la asignatura Taller de Gestión de Operaciones de Ingeniería Civil Industrial de la Universidad de Concepción, cuyo propósito es formular e implementar una solución a un problema de gestión de operaciones en una organización real. El estudio se realiza en el Colegio Carmela Romero de Espinosa, Madres Dominicas de Concepción, institución educativa particular que cada año programa la asignación semanal de cursos, asignaturas, docentes y recintos compartidos.
+
+La elaboración del horario escolar (\textit{school timetabling problem}) es un problema de programación combinatoria de alta complejidad en los servicios educativos (Pillay, 2014; Ceschia et al., 2023). En el colegio esta tarea se realiza a mano en planillas de cálculo, demanda semanas de trabajo de la Unidad Técnico-Pedagógica (UTP) y deja el horario expuesto a choques de recursos y a jornadas docentes con bloques libres intermedios, llamados ventanas. La dificultad aumenta por las jornadas distintas de cada ciclo, las clases dictadas por dos docentes a la vez y los electivos de 3° y 4° medio, que reúnen a estudiantes de los cursos paralelos A y B.
+
+En investigación de operaciones estos problemas se abordan con programación lineal entera, que garantiza factibilidad y permite demostrar optimalidad (Kristiansen et al., 2015; Sørensen y Stidsen, 2013), y con heurísticas y metaheurísticas, que exploran el espacio de soluciones en tiempos reducidos (Dorneles et al., 2014; Andrade et al., 2019; Saviniec et al., 2020). A partir del diagnóstico del Informe de Avance, el proyecto implementa una solución que reúne un modelo matemático exacto, un motor propio en Python con una heurística constructiva y seis metaheurísticas, y un prototipo web interactivo.
+
+El informe se organiza en cinco capítulos, referencias y anexos. El Capítulo 2 presenta al colegio, su sistema de producción y los objetivos, el alcance y los resultados del proyecto. El Capítulo 3 describe la instancia 2026, el modelo matemático, los algoritmos con sus pseudocódigos y el prototipo. El Capítulo 4 analiza las 312 ejecuciones del experimento computacional, compara la solución con el horario oficial 2026 y cuantifica los beneficios esperados. El Capítulo 5 presenta las conclusiones y recomendaciones para 2027, y los anexos reúnen pseudocódigos complementarios, supuestos de datos y vistas adicionales del prototipo.
+
+% =============================================================================
+% CAPÍTULO 2: PROGRAMACIÓN DE HORARIOS ESCOLARES EN EL COLEGIO MADRES DOMINICAS
+% =============================================================================
+\clearpage
+\section{Programación de Horarios Escolares en el Colegio Madres Dominicas}
+
+\subsection{Presentación del Colegio Madres Dominicas de Concepción}
+
+El Colegio Madres Dominicas de Concepción es administrado por la Fundación Educacional Colegio Carmela Romero de Espinosa, Madres Dominicas, perteneciente a la Congregación Dominicas Misioneras de la Sagrada Familia. Su labor formativa se basa en un Proyecto Educativo Pastoral organizado en cuatro pilares dominicos (Estudio, Comunidad, Predicación y Oración), resumidos en el lema institucional ``Saber más para servir mejor'' (Colegio Carmela Romero de Espinosa, Madres Dominicas, 2026).
+
+El establecimiento nace en 1896 por iniciativa de la educadora Carmela Romero de Espinosa con el nombre de ``Liceo de Señoritas'' y luego es reconocido por el Estado de Chile como Cooperador de la Función Educacional. En 1956 su fundadora entrega la dirección a la Congregación Dominicas Misioneras de la Sagrada Familia y en 1998 el colegio pasa a ser mixto. Hoy imparte educación preescolar, enseñanza básica y enseñanza media en 27 cursos, organizados en su mayoría en secciones paralelas A y B, con una matrícula cercana a 930 estudiantes y una planta de 55 profesionales de la educación. Sus dependencias, ubicadas en calle Freire 114, Concepción, comprenden salas de clases, dos gimnasios (A y B), laboratorios de física, química y computación, salas de artes, música, tecnología y audiovisuales, biblioteca, salón de actos, capilla, comedor y patios.
+
+La contraparte técnica del proyecto es la Coordinación Académica junto a la Unidad Técnico-Pedagógica (UTP), encargada de confeccionar y mantener el horario anual. Durante el semestre se realizan reuniones de levantamiento y validación que permiten consolidar los registros oficiales de 2026, resolver inconsistencias de los documentos e incorporar la reducción de ventanas docentes como criterio de calidad prioritario.
+
+\subsection{Sistema de Producción}
+
+Desde la gestión de operaciones, el colegio es una organización que presta un servicio educativo. Su sistema de producción transforma un conjunto de insumos (dotación docente por especialidad, infraestructura, tiempo lectivo semanal y material pedagógico) en horas de clases efectivamente impartidas, según los planes de estudio vigentes. La Figura~\ref{fig:sistema_produccion} resume este sistema.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{imagenes/p07_img1.png}
+\caption{Sistema de Producción del Colegio Madres Dominicas}
+\label{fig:sistema_produccion}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\subsubsection{Procesos y Productos}
+
+Los procesos del colegio se organizan en tres niveles. Los procesos de planificación comprenden la planificación curricular anual y la elaboración del horario semanal de clases; el proceso central es el proceso lectivo, que abarca la docencia en aula, los talleres y la evaluación de los aprendizajes; y los procesos de apoyo agrupan la admisión, la pastoral y la convivencia escolar.
+
+Dentro de la planificación, la construcción del horario es un proceso de programación de operaciones: asigna recursos limitados (docentes, recintos y bloques de 45 minutos) a cada curso y asignatura, cumpliendo las horas semanales exigidas y evitando que un mismo recurso quede asignado a dos actividades al mismo tiempo (Chase y Jacobs, 2014). El producto final del colegio es el servicio educativo, intangible y no almacenable, cuya unidad de producción es la hora de clase impartida. El horario es un producto intermedio de interés operacional, pues entrega la semana de cada curso, la jornada de cada docente, la programación de salas y gimnasios y la distribución horaria por departamento.
+
+\subsubsection{Proveedores y Clientes}
+
+Los principales proveedores son el Ministerio de Educación, que define las bases curriculares y las horas mínimas por nivel; la Congregación Dominicas Misioneras de la Sagrada Familia, que como sostenedor provee la infraestructura y los lineamientos institucionales; las universidades e institutos que forman profesores, de los que depende la oferta de especialistas; y los proveedores de bienes y servicios de apoyo (material didáctico, alimentación y mantención).
+
+Los clientes directos son los estudiantes y sus familias. El cuerpo docente es además un cliente interno del proceso de programación, porque el horario determina su carga diaria y sus tiempos de espera entre clases. De manera indirecta, la sociedad y las instituciones de educación superior reciben a los egresados del establecimiento.
+
+\subsection{Objetivos, Alcance y Resultados del Proyecto}
+
+\subsubsection{Objetivo General y Objetivos Específicos}
+
+El objetivo general del proyecto es diseñar e implementar una herramienta de apoyo algorítmico que automatice la programación de horarios del Colegio Madres Dominicas de Concepción, asegure el cumplimiento de sus restricciones curriculares y operativas y mejore la calidad del horario obtenido. Automatizar significa reemplazar la confección manual por prueba y error por un procedimiento estructurado, auditable y repetible. Asegurar las restricciones significa que no existan choques de docentes, salas ni gimnasios, que se respete la jornada de cada curso y que los electivos coincidan en los cursos A y B. Mejorar la calidad significa reducir las ventanas docentes.
+
+Para lograr este propósito se plantean cinco objetivos específicos:
+\begin{enumerate}
+\item Consolidar y validar con la UTP la base de datos 2026 (cursos, jornadas, mallas, dotación docente, co-docencias, electivos y recintos), documentando los supuestos adoptados.
+\item Formular un modelo matemático de programación lineal entera que represente todas las restricciones obligatorias del colegio y que cuente las ventanas docentes.
+\item Diseñar, programar y calibrar en Python una heurística constructiva y seis metaheurísticas de mejora sobre una representación común, documentando sus pseudocódigos.
+\item Implementar un prototipo web que permita ver los horarios por curso, docente, sala y bloque, auditar las restricciones, editar la instancia con aviso de factibilidad y exportar los documentos del colegio.
+\item Evaluar experimentalmente los enfoques exactos y metaheurísticos y validar el horario propuesto frente al horario oficial 2026.
+\end{enumerate}
+
+\subsubsection{Alcance del Proyecto}
+
+En el Informe de Avance se planteó la opción de limitar el modelo a enseñanza media si la complejidad comprometía los plazos. La eficiencia alcanzada permite cubrir todo el alcance de enseñanza básica y media: los 24 cursos de 1° básico a 4° medio (secciones A y B), atendidos por los 37 docentes de la distribución horaria oficial 2026. Por acuerdo de noviembre de 2026, los tres cursos de educación parvularia (Prekínder A, Kínder A y Kínder B) quedan fuera del modelo, porque su jornada es independiente de la grilla común. La asignación de qué docente dicta cada asignatura es un dato entregado por el colegio; la herramienta decide cuándo se dicta cada sesión y genera la propuesta de horario para el año 2027.
+
+\subsubsection{Resultados del Proyecto}
+
+El proyecto entrega cinco resultados verificables: (i) una base de datos estructurada y validada en Python (\arch{datos.py}), reutilizable en años futuros; (ii) un modelo matemático de programación lineal entera con opciones de franjas fijas, franjas móviles y modo elástico de diagnóstico (\arch{modelo\_matematico.py}); (iii) un motor en Python con la construcción voraz y seis metaheurísticas (ILS, ITS, SA, VNS, ALNS y GA); (iv) un prototipo web que funciona sin servidor para consultar horarios y conectado a Python para editar, resolver y exportar a Excel, PDF y Word; y (v) un conjunto de horarios factibles para 2027, cuyo mejor resultado tiene una sola ventana docente en toda la semana, respaldado por un estudio comparativo de 312 ejecuciones frente al horario oficial 2026.
+
+% =============================================================================
+% CAPÍTULO 3: DESARROLLO DEL MODELO Y DE LA HERRAMIENTA
+% =============================================================================
+\clearpage
+\section{Desarrollo del Modelo y de la Herramienta de Programación de Horarios}
+
+La solución reúne cuatro componentes que trabajan sobre una misma representación de la instancia (\arch{modelo.py}): la consolidación de los datos 2026, el modelo matemático exacto, el motor propio con la heurística constructiva y las seis metaheurísticas, y el prototipo web. La Figura~\ref{fig:arquitectura} muestra el flujo entre estos componentes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={
+    rectangle, rounded corners=2.5pt, draw=udeccolor!75, fill=cajaazulbg,
+    line width=0.65pt, align=center, font=\footnotesize,
+    minimum width=2.25cm, minimum height=1.35cm, inner sep=4pt
+  },
+  boxmh/.style={
+    box, draw=crojo!80, fill=cajarojobg, minimum width=2.55cm, minimum height=1.25cm
+  },
+  boxvoraz/.style={
+    box, draw=crojo!55, fill=cajarojobg!55, minimum width=2.20cm, minimum height=1.25cm
+  },
+  boxple/.style={
+    box, draw=cverde!60!black, fill=cajaverdebg!60, minimum width=2.20cm, minimum height=1.25cm
+  },
+  boxcp/.style={
+    box, draw=cverde!80!black, fill=cajaverdebg, minimum width=2.55cm, minimum height=1.25cm
+  },
+  arr/.style={-{Stealth[length=5pt]}, line width=0.75pt, udeccolor!85},
+  badge/.style={
+    circle, draw=udeccolor!70, fill=white, line width=0.6pt,
+    font=\scriptsize\bfseries, text=udeccolor, inner sep=2pt
+  }
+]
+  % Tronco izquierdo
+  \node[box] (datos) at (0,0) {\textbf{Datos 2026}\\Excel de cursos\\y Word docente};
+  \node[box] (modelo) at (2.75,0) {\textbf{Modelo de}\\\textbf{sesiones}\\466 sesiones};
+
+  % Contenedor de motores alternativos (paralelos)
+  \draw[dashed, rounded corners=4pt, draw=udeccolor!45, fill=cgrupo!30, line width=0.6pt]
+    (4.30,-2.08) rectangle (10.70,2.08);
+  \node[font=\scriptsize\bfseries, text=udeccolor, fill=white, inner sep=2.5pt] at (7.50,2.08)
+    {Motores de resolución (alternativos: aproximado o exacto)};
+
+  % Rama superior: Metaheurísticas
+  \node[boxvoraz] (voraz) at (5.75,1.08) {\textbf{Construcción}\\\textbf{voraz}\\horario inicial};
+  \node[boxmh] (mh) at (9.10,1.08) {\textbf{Metaheurísticas}\\ILS, ITS, SA,\\VNS, ALNS o GA};
+
+  % Separador O entre ambas ramas
+  \draw[dotted, udeccolor!50, line width=0.65pt] (4.60,0) -- (7.12,0);
+  \node[badge] at (7.50,0) {O};
+  \draw[dotted, udeccolor!50, line width=0.65pt] (7.88,0) -- (10.40,0);
+
+  % Rama inferior: Modelo exacto
+  \node[boxple] (ple) at (5.75,-1.08) {\textbf{Formulación PLE}\\6.920--11.794\\variables};
+  \node[boxcp] (exacto) at (9.10,-1.08) {\textbf{Modelo exacto}\\CP-SAT\\(1 o 16 hilos)};
+
+  % Tronco derecho
+  \node[box] (proto) at (12.40,0) {\textbf{Auditoría}\\\textbf{y prototipo}\\Excel, PDF,\\Word y web};
+
+  % Conexiones
+  \draw[arr] (datos) -- (modelo);
+  \draw[arr] (modelo.east) -- ++(0.32,0) |- (voraz.west);
+  \draw[arr] (modelo.east) -- ++(0.32,0) |- (ple.west);
+  \draw[arr] (voraz) -- (mh);
+  \draw[arr] (ple) -- (exacto);
+  \draw[arr] (mh.east) -- ++(0.55,0) |- (proto.west);
+  \draw[arr] (exacto.east) -- ++(0.55,0) |- (proto.west);
+\end{tikzpicture}
+\caption{Arquitectura General de la Solución Desarrollada}
+\label{fig:arquitectura}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\subsection{Caracterización del Problema de Horarios e Instancia 2026}
+
+La instancia se construye con los dos documentos oficiales del establecimiento: la planilla \textit{HORARIO CURSOS 2026} (mallas, jornadas por curso, franjas de electivos, salas y gimnasios) y el documento \textit{DISTRIBUCIÓN HORARIA 2026} (planta de 37 docentes, asignaciones por curso, jefaturas y co-docencias). Las inconsistencias menores de los archivos originales, como registros duplicados de cursos paralelos o una jefatura asignada dos veces, se resuelven con ocho supuestos explícitos detallados en el Anexo~C.
+
+\subsubsection{Estructura Diaria y Pares Pedagógicos}
+
+La semana tiene cinco días hábiles y hasta diez bloques de 45 minutos por día. Los bloques se agrupan en cinco pares pedagógicos de 90 minutos, separados por recreos y por la colación (Figura~\ref{fig:estructura_diaria}). Por norma interna, cada asignatura se dicta en sesiones dobles de 90 minutos que quedan dentro de un par, sin cruzar un recreo, y solo cuando sus horas semanales son impares se agrega una sesión simple de 45 minutos. Por ejemplo, Matemática de 5° básico tiene 7 horas: tres sesiones dobles y una simple.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+  bloque/.style={
+    draw=udeccolor!75, fill=cajaazulbg,
+    minimum width=1.08cm, minimum height=0.72cm,
+    inner sep=0pt, font=\footnotesize\bfseries, align=center
+  },
+  hora/.style={font=\scriptsize, text=gristexto},
+  pausa/.style={font=\scriptsize, text=gristexto, rotate=90}
+]
+  \foreach \b/\xpos/\ini in {
+    1/0.00/08:00, 2/1.08/08:45,
+    3/2.52/09:45, 4/3.60/10:30,
+    5/5.04/11:30, 6/6.12/12:15,
+    7/7.56/13:10, 8/8.64/13:55,
+    9/10.08/15:10, 10/11.16/15:55} {
+    \node[bloque] (b\b) at (\xpos,0) {\b};
+    \node[hora, above=2pt] at (b\b.north) {\ini};
+  }
+  \node[pausa] at ($(b2.east)!0.5!(b3.west)$) {recreo};
+  \node[pausa] at ($(b4.east)!0.5!(b5.west)$) {recreo};
+  \node[pausa] at ($(b6.east)!0.5!(b7.west)$) {recreo};
+  \node[pausa] at ($(b8.east)!0.5!(b9.west)$) {colación};
+
+  \foreach \i/\a/\c in {1/1/2, 2/3/4, 3/5/6, 4/7/8, 5/9/10} {
+    \draw[crojo, line width=0.6pt]
+      ([yshift=-3pt]b\a.south west) -- ([yshift=-3pt]b\c.south east)
+      node[midway, below=2pt, font=\scriptsize, text=crojo] {par \i\ (\a--\c)};
+  }
+\end{tikzpicture}
+\caption{Estructura Diaria de Bloques de 45 Minutos y Pares Pedagógicos (Bloques 9 y 10 Solo el Lunes en 3° y 4° Medio)}
+\label{fig:estructura_diaria}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\subsubsection{Jornada de Cada Curso}
+
+La Tabla~\ref{tab:jornada} muestra, para cada grupo de cursos, el último bloque de clases de cada día y la carga semanal. Las horas de la malla de cada curso coinciden exactamente con su jornada (930 bloques en los 24 cursos), por lo que no quedan bloques libres: mover una asignatura obliga siempre a mover otra.
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{Último bloque de clases (n.° de bloque)} & Carga semanal \\
+\cmidrule(lr){2-6}
+Cursos & Lunes & Martes & Miérc. & Jueves & Viernes & (bloques de 45 min) \\
+\midrule
+1° a 4° básico (A y B) & 8 & 8 & 7 & 8 & 7 & 38 \\
+5° básico A & 8 & 8 & 8 & 6 & 8 & 38 \\
+5° básico B & 8 & 8 & 8 & 8 & 6 & 38 \\
+6° y 7° básico (A y B), 8° básico B & 8 & 8 & 7 & 8 & 6 & 37 \\
+8° básico A & 6 & 8 & 7 & 8 & 8 & 37 \\
+1° y 2° medio (A y B) & 8 & 8 & 8 & 8 & 8 & 40 \\
+3° y 4° medio (A y B) & 10 & 8 & 8 & 8 & 8 & 42 \\
+\bottomrule
+\end{tabular}
+\caption{Último Bloque de Clases por Día y Carga Semanal de Cada Curso}
+\label{tab:jornada}
+\fuente{Elaboración propia.}
+\end{table}
+
+\subsubsection{Electivos de 3° y 4° Medio: Franjas Fijas y Franjas Móviles}
+
+En 3° y 4° medio, 18 de las 42 horas semanales corresponden a formación diferenciada, es decir, a electivos que cada estudiante elige. Los estudiantes de los cursos A y B se mezclan en estas clases, por lo que los electivos deben dictarse a la misma hora en ambos cursos. El colegio organiza estas horas en tres \textit{franjas} por nivel; una franja es un grupo de tres clases dobles (6 horas) en las que varios electivos se dictan en paralelo, cada uno con su docente y su sala (detalle en el Anexo~C).
+
+El proyecto evalúa dos políticas para ubicar las franjas:
+\begin{itemize}
+\item \textit{Franjas fijas:} las franjas se mantienen en los mismos bloques que el colegio definió en su horario 2026 y el resto del horario se arma a su alrededor. Es la opción que menos cambia la organización actual.
+\item \textit{Franjas móviles:} el método decide en qué bloques de la semana va cada franja, siempre a la misma hora en los cursos A y B. Esta opción da más libertad, pero obliga a reorganizar los electivos que el colegio ya tiene acordados.
+\end{itemize}
+
+\subsubsection{Otras Complejidades Operativas}
+
+Al asignar los 930 bloques se presentan además tres situaciones: la co-docencia en 26 lecciones, porque 2 de las 6 horas de Inglés de 2° básico a 2° medio corresponden a English skills con dos docentes, y Artes/Música de enseñanza media también requiere a dos docentes a la vez; los recintos compartidos, ya que la sala Electivo 1 (English skills) recibe un curso por bloque, el Gimnasio B atiende a 1° a 4° básico y el Gimnasio A a 5° básico a 4° medio; y la calidad de la jornada docente, que se mide con las ventanas entre la primera y la última clase diaria de cada profesor.
+
+\subsection{Formulación del Modelo Matemático de Programación Lineal Entera}
+
+Siguiendo el enfoque de Kristiansen et al. (2015) y Sørensen y Stidsen (2013), se formula un modelo de programación lineal entera (PLE), implementado en \arch{modelo\_matematico.py}. El modelo no decide bloque por bloque, sino que ubica \textit{lecciones} (combinaciones de curso, asignatura, docentes y espacio): cada sesión doble se asigna a un par pedagógico completo y cada sesión simple a una celda $x = (d, b)$, es decir, a un día $d$ y un bloque $b$. Con los datos 2026 y las franjas fijas, la instancia tiene 282 lecciones, 466 sesiones (392 dobles y 74 simples) y 858 celdas por decidir (los 930 bloques menos los 72 que ocupan las franjas fijas).
+
+\subsubsection{Conjuntos, Parámetros y Variables de Decisión}
+
+La Tabla~\ref{tab:conjuntos} resume los conjuntos y parámetros del modelo.
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X@{}}
+\toprule
+Símbolo & Significado \\
+\midrule
+\rowcolor{cgrupo}\multicolumn{2}{@{}l}{\textit{Conjuntos}} \\
+$D, B, \Pi$ & Días (lunes a viernes); bloques $B = \{1, \dots, 10\}$; pares pedagógicos $\Pi = \{(1,2), (3,4), (5,6), (7,8), (9,10)\}$. \\
+$C, T$ & Cursos ($|C| = 24$, de 1° básico a 4° medio) y docentes ($|T| = 37$). \\
+$X_c$ & Celdas por decidir del curso $c$: su jornada menos las celdas de electivos fijos; $X_c^d$ son las del día $d$. \\
+$P_c$ & Pares pedagógicos disponibles en $c$ (ambas celdas en $X_c$); $P_c^d$ son los del día $d$ y $P_c(x)$ es el par que contiene a la celda $x$. \\
+$L, L_c, c(l)$ & Lecciones movibles, lecciones del curso $c$ y curso de la lección $l$. \\
+$T_l, L_t$ & Docentes de la lección $l$ (dos en co-docencia) y lecciones que dicta el docente $t$. \\
+$\Phi_c, L_c^f$ & Asignaturas del curso $c$ (English skills se considera parte de Inglés) y lecciones de la asignatura $f$ en $c$. \\
+$L^{\mathrm{EI}}, G, L^g$ & Lecciones en la sala de English skills; gimnasios $G = \{A, B\}$ y lecciones de Educación Física en el gimnasio $g$. \\
+\rowcolor{cgrupo}\multicolumn{2}{@{}l}{\textit{Parámetros}} \\
+$\beta_{cd}$ & Último bloque de clases del curso $c$ el día $d$ (Tabla~\ref{tab:jornada}). \\
+$h_l, n_l^2, n_l^1$ & Horas semanales de la lección $l$; sesiones dobles $n_l^2 = \lfloor h_l/2 \rfloor$ y simples $n_l^1 = h_l \modop 2$. \\
+$F_{tdb} \in \{0,1\}$ & Vale 1 si el docente $t$ dicta un electivo fijo el día $d$ en el bloque $b$. \\
+$\underline{b}_{td}, \overline{b}_{td}$ & Primer y último bloque en que el docente $t$ podría tener clase el día $d$. \\
+$w_V \ge 0$ & Peso de las ventanas en el objetivo ($w_V = 0$ si solo se busca un horario factible). \\
+\bottomrule
+\end{tabularx}
+\caption{Conjuntos y Parámetros del Modelo de Programación Lineal Entera}
+\label{tab:conjuntos}
+\fuente{Elaboración propia.}
+\end{table}
+
+Las decisiones se representan con dos familias de variables binarias (de valor 0 o 1):
+\begin{align*}
+y_{lp} &= 1 \text{ si la lección } l \text{ tiene una sesión doble en el par } p \in P_{c(l)}, \text{ y } 0 \text{ en otro caso;} \\
+z_{lx} &= 1 \text{ si la lección } l \text{ tiene una sesión simple en la celda } x \in X_{c(l)}, \text{ y } 0 \text{ en otro caso.}
+\end{align*}
+
+Para escribir las restricciones de forma compacta se usan dos expresiones auxiliares, que no son variables nuevas: la ocupación de la celda $x$ por la lección $l$, que vale 1 si $l$ ocupa esa celda con una sesión doble o simple, y la ocupación del docente $t$ en el bloque $b$ del día $d$:
+\[
+o_{lx} = \sum_{p \in P_{c(l)}(x)} y_{lp} + z_{lx}, \qquad\qquad u_{tdb} = \sum_{l \in L_t} o_{l,(d,b)} + F_{tdb}.
+\]
+
+Cuando se minimizan las ventanas ($w_V > 0$) se agregan tres variables auxiliares por docente, día y bloque: $a_{tdb}$ indica que la jornada del docente $t$ ya comenzó en el bloque $b$ o antes, $e_{tdb}$ indica que todavía le quedan clases en $b$ o después, y $v_{tdb}$ indica que el bloque $b$ es una ventana. Su dominio es $[0,1]$; en CP-SAT, que trabaja solo con números enteros, se declaran binarias.
+
+\subsubsection{Función Objetivo y Restricciones}
+
+El modelo completo, con las franjas de electivos fijas, se escribe en las ecuaciones~(\ref{eq:fo}) a~(\ref{eq:dom}):
+{\singlespacing
+\begin{align}
+\minop \quad & Z = w_V \sum_{t \in T} \sum_{d \in D} \sum_{b=\underline{b}_{td}+1}^{\overline{b}_{td}-1} v_{tdb} \label{eq:fo} \\
+\text{s.a.} \quad & \sum_{p \in P_{c(l)}} y_{lp} = n_l^2, \qquad \sum_{x \in X_{c(l)}} z_{lx} = n_l^1 && \forall l \in L \label{eq:carga} \\
+& \sum_{l \in L_c} o_{lx} = 1 && \forall c \in C,\; x \in X_c \label{eq:jornada} \\
+& \sum_{l \in L_c^f} \left( \sum_{p \in P_c^d} y_{lp} + \sum_{x \in X_c^d} z_{lx} \right) \le 1 && \forall c \in C,\; f \in \Phi_c,\; d \in D \label{eq:diaria} \\
+& \sum_{l \in L_t} o_{l,(d,b)} \le 1 - F_{tdb} && \forall t \in T,\; d \in D,\; b \in B \label{eq:docente} \\
+& \sum_{l \in L^{\mathrm{EI}}} o_{l,(d,b)} \le 1 && \forall d \in D,\; b \in B \label{eq:ei} \\
+& \sum_{l \in L^g} o_{l,(d,b)} \le 1 && \forall g \in G,\; d \in D,\; b \in B \label{eq:gimnasio} \\
+& a_{tdb} \ge u_{tdb}, \qquad a_{tdb} \ge a_{td,b-1} && \forall t,\; d,\; \underline{b}_{td} \le b \le \overline{b}_{td} \label{eq:inicio} \\
+& e_{tdb} \ge u_{tdb}, \qquad e_{tdb} \ge e_{td,b+1} && \forall t,\; d,\; \underline{b}_{td} \le b \le \overline{b}_{td} \label{eq:fin} \\
+& v_{tdb} \ge a_{tdb} + e_{tdb} - 1 - u_{tdb} && \forall t,\; d,\; \underline{b}_{td} < b < \overline{b}_{td} \label{eq:ventana} \\
+& y_{lp},\; z_{lx} \in \{0,1\}; \qquad a_{tdb},\; e_{tdb},\; v_{tdb} \in [0,1] \label{eq:dom}
+\end{align}
+}
+
+La Tabla~\ref{tab:interpretacion} explica con palabras simples qué exige cada ecuación. Las ecuaciones~(\ref{eq:carga}) a~(\ref{eq:gimnasio}) son las reglas obligatorias del colegio; las ecuaciones~(\ref{eq:inicio}) a~(\ref{eq:ventana}) solo se agregan cuando se quieren contar las ventanas ($w_V > 0$).
+
+\begin{table}[htbp]
+\centering
+\singlespacing
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+\toprule
+Ecuación & Regla & Qué exige, con un ejemplo \\
+\midrule
+(\ref{eq:fo}) & Menos ventanas & Suma todas las ventanas de todos los docentes y busca el horario con el menor total. Si un docente tiene clase en los bloques 3 y 5 y el bloque 4 libre, ese bloque cuenta como una ventana. \\
+(\ref{eq:carga}) & Carga horaria exacta & Cada lección recibe exactamente sus sesiones dobles y simples. Matemática de 5° básico A (7 h) recibe 3 sesiones dobles y 1 simple. \\
+(\ref{eq:jornada}) & Jornada completa & Cada bloque de la jornada de un curso tiene exactamente una clase: ni queda vacío ni tiene dos clases. \\
+(\ref{eq:diaria}) & Una sesión diaria por asignatura & Una asignatura aparece a lo más una vez al día en cada curso. Matemática no puede ir el lunes a las 8:00 y otra vez el lunes a las 11:30; English skills cuenta como Inglés. \\
+(\ref{eq:docente}) & Docente sin choques & Un docente dicta a lo más una clase por bloque y no recibe clases en los bloques de sus electivos fijos. Inglés 1 no puede estar en 1° básico A y en 5° básico B el jueves en el bloque 3. En co-docencia, ambos docentes deben estar libres. \\
+(\ref{eq:ei}) & Sala de English skills & La sala Electivo 1 recibe a lo más un curso por bloque. \\
+(\ref{eq:gimnasio}) & Gimnasios & Cada gimnasio recibe a lo más un curso de Educación Física por bloque. \\
+(\ref{eq:inicio}) a (\ref{eq:ventana}) & Conteo de ventanas & $a$ indica que el docente ya empezó su día, $e$ que todavía le quedan clases y $u$ si tiene clase en ese bloque. Si $a = 1$, $e = 1$ y $u = 0$, el bloque está libre entre dos clases y $v$ toma el valor 1. \\
+(\ref{eq:dom}) & Tipo de variable & Las variables de asignación solo pueden valer 0 (no) o 1 (sí). \\
+\bottomrule
+\end{tabularx}
+\caption{Interpretación de la Función Objetivo y de las Restricciones del Modelo}
+\label{tab:interpretacion}
+\fuente{Elaboración propia.}
+\end{table}
+
+Como el objetivo empuja las variables $v$ hacia abajo, en la solución óptima $v_{tdb}$ vale 1 solo cuando el bloque está realmente libre entre dos clases del mismo día, por lo que las variables $a$, $e$ y $v$ no necesitan ser binarias. Además, como las reglas obligatorias son restricciones y no penalizaciones, cualquier valor positivo de $w_V$ lleva al mismo horario óptimo. Otras reglas del colegio se cumplen por la forma en que se definen los conjuntos: las sesiones dobles solo pueden ir en pares pedagógicos, las variables solo existen dentro de la jornada de cada curso, la Orientación queda a cargo del profesor jefe y los bloqueos de pastoral de las salas de electivos quedan fuera de las clases de 3° y 4° medio.
+
+\subsubsection{Variantes del Modelo y Tamaño}
+
+El modelo incluye dos variantes que el prototipo usa directamente:
+\begin{itemize}
+\item \textit{Franjas móviles:} el solver también decide en qué bloques van las seis franjas de 3° y 4° medio. Cada franja se modela como una lección de 3 sesiones dobles compartida por los cursos A y B, que solo puede ir en pares disponibles en ambos cursos, queda en días distintos por la ecuación~(\ref{eq:diaria}) y reserva a todos sus docentes en la ecuación~(\ref{eq:docente}).
+\item \textit{Modo elástico:} se usa cada vez que el usuario modifica docentes o asignaciones en el prototipo. Agrega holguras enteras a las ecuaciones~(\ref{eq:diaria}) a~(\ref{eq:gimnasio}) y minimiza su suma multiplicada por 1000. Si el resultado es cero, existe un horario sin choques; si es positivo, indica el número mínimo de conflictos inevitables y qué docente o recurso los causa.
+\end{itemize}
+
+Con los datos 2026 y franjas fijas, el modelo tiene 6.920 variables y 3.384 restricciones, y llega a 11.026 variables y 10.104 restricciones cuando se cuentan las ventanas (detalle en la Tabla~\ref{tab:tamano} del Anexo~C). El modelo se programa una sola vez sobre Google OR-Tools y puede resolverse con CP-SAT (Perron y Didier, 2024), HiGHS, SCIP o Gurobi (Gurobi Optimization, 2025).
+
+\subsection{Heurística Constructiva y Metaheurísticas de Mejora}
+
+Para contar con una alternativa propia en Python, sin depender de solvers comerciales y capaz de responder en fracciones de segundo, se desarrolla el paquete \arch{notebooks/horarios}, que encadena una heurística constructiva voraz y seis metaheurísticas de mejora sobre la misma instancia del modelo.
+
+\subsubsection{Representación, Función de Evaluación y Búsqueda en Dos Fases}
+
+Cada solución $x$ asigna a cada sesión $\sigma$ (curso, asignatura, docentes, espacio y duración $\lambda_\sigma \in \{1,2\}$) una posición dentro de su curso: un par pedagógico si es doble o una celda si es simple. El horario de cada curso siempre está completo, y los métodos solo intercambian sesiones dentro de un mismo curso. Así, la carga horaria~(\ref{eq:carga}), la jornada completa~(\ref{eq:jornada}), los pares pedagógicos y las jefaturas se cumplen siempre; las reglas~(\ref{eq:diaria}) a~(\ref{eq:gimnasio}) y las ventanas se evalúan con una función de penalización:
+\begin{equation}
+f(x) = W \cdot H(x) + w_V \cdot V(x), \qquad W = 1000, \label{eq:penalizacion}
+\end{equation}
+donde $H(x)$ cuenta las violaciones de reglas obligatorias (choques de docentes, asignaturas repetidas en el día y excesos en la sala de English skills o en los gimnasios) y $V(x)$ cuenta las ventanas docentes. Un horario es factible si y solo si $H(x) = 0$. Por ejemplo, un horario con 2 choques y 100 ventanas obtiene $f(x) = 2.100$, mientras que uno sin choques y con 130 ventanas obtiene $f(x) = 130$, por lo que el segundo es mejor. Para acelerar la búsqueda, cada recurso se registra en ``claves'' de restricción y, al mover una sesión, solo se recalculan las claves afectadas (\arch{modelo.py}, Anexo~B).
+
+El vecindario $N(x)$ reúne los intercambios dentro de un curso, par por par o celda por celda, que involucran al menos a una sesión en conflicto (\arch{vecindario.py}). Cuando se minimizan las ventanas, la búsqueda se hace en dos fases (Algoritmo~\ref{alg:generar}): primero se eliminan los choques ($W \cdot H(x)$) hasta el primer horario factible y, con el tiempo restante, se reduce $f(x)$ completa. Como una violación pesa 1000 y un horario tiene muchas menos ventanas, la segunda fase no vuelve a generar choques.
+
+\begin{algorithm}[H]
+\caption{$\textsc{GenerarHorario}(C, \beta, M, \mathit{MH}, w_V, \omega, K, T)$}
+\label{alg:generar}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $C$: cursos; $\beta_{cd}$: jornadas; $M$: mallas y franjas de electivos; $\mathit{MH} \in \{\text{ILS}, \text{ITS}, \text{SA}, \text{VNS}, \text{ALNS}, \text{GA}\}$: metaheurística; $w_V \ge 0$: peso de las ventanas; $\omega$: semilla; $K$: pasos máximos; $T$: tiempo máximo.
+\Ensure Horario $x^*$ con su costo $f(x^*)$ y reporte de auditoría; es factible si $H(x^*) = 0$.
+\State inicializar el generador aleatorio con la semilla $\omega$ \Comment{reproducibilidad}
+\State $\textsc{Preparar}(C, \beta, M)$ \Comment{sesiones, celdas y pares; Algoritmo~\ref{alg:preparar}}
+\State $x_0 \gets \textsc{ConstrucciónVoraz}$ \Comment{solución inicial; Algoritmo~\ref{alg:voraz}}
+\State $x^* \gets \mathit{MH}(x_0)$ minimizando $W \cdot H(x)$ \Comment{fase 1: factibilidad}
+\If{$w_V > 0 \wedge H(x^*) = 0 \wedge t < T \wedge q < K$}
+  \State $x^* \gets \mathit{MH}(x^*)$ minimizando $W \cdot H(x) + w_V \cdot V(x)$ \Comment{fase 2: ventanas}
+\EndIf
+\State auditar $x^*$ con el validador independiente de restricciones
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Heurística Constructiva Voraz}
+
+La construcción voraz (\arch{construccion\_voraz.py}, Algoritmo~\ref{alg:voraz}) ordena las sesiones de la más difícil a la más fácil de ubicar: primero las dobles, luego las de co-docencia, las de docentes con más carga semanal $\eta(t)$ y las de Educación Física, y los empates se deciden al azar. Cada sesión se ubica una sola vez en la posición libre que menos aumenta el costo. El resultado es un horario completo, pero con entre 49 y 69 violaciones duras en la instancia 2026, que sirve de punto de partida común para todas las metaheurísticas.
+
+\begin{algorithm}[H]
+\caption{$\textsc{ConstrucciónVoraz}(\Sigma, \eta)$}
+\label{alg:voraz}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $\Sigma$: sesiones movibles, con los electivos fijos ya registrados; $\eta(t)$: carga semanal en grilla del docente $t \in T$.
+\Ensure Asignación completa $\pos(\sigma)$ y matriz $Y_c$ sin celdas vacías (solución inicial $x_0$).
+\State $\Lambda \gets$ ordenar $\Sigma$ por $\lambda_\sigma$, $|T_\sigma|$ y $\maxop_{t \in T_\sigma} \eta(t)$ decrecientes, gimnasio primero, empate al azar
+\ForAll{$\sigma \in \Lambda$}
+  \State $c \gets c_\sigma$
+  \If{$\lambda_\sigma = 2$}
+    \State $O \gets \{p \in P_c : Y_c(s) = \text{nulo},\; \forall s \in p\}$ \Comment{pares libres}
+  \Else
+    \State $O \gets \{(s) : s \in X_c,\; Y_c(s) = \text{nulo}\}$ \Comment{celdas libres}
+  \EndIf
+  \State barajar $O$;\; $S^* \gets \text{nulo}$;\; $\Delta^* \gets \infty$
+  \ForAll{$S \in O$}
+    \State $\Delta \gets \textsc{Registrar}(\sigma, S, +1)$;\; $\textsc{Registrar}(\sigma, S, -1)$ \Comment{costo incremental}
+    \If{$\Delta < \Delta^*$}
+      \State $(S^*, \Delta^*) \gets (S, \Delta)$
+      \If{$\Delta = 0 \wedge w_V = 0$}
+        \State \textbf{break} \Comment{primera posición sin conflicto}
+      \EndIf
+    \EndIf
+  \EndFor
+  \State $Y_c(s) \gets \sigma,\; \forall s \in S^*$;\; $\pos(\sigma) \gets S^*$;\; $\textsc{Registrar}(\sigma, S^*, +1)$
+\EndFor
+\State \Return solución inicial $x_0$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Metaheurísticas de Mejora y Calibración}
+
+Para comparar distintas estrategias en igualdad de condiciones, se implementan seis metaheurísticas que comparten representación, vecindario y función de evaluación (carpeta \arch{metaheuristicas}):
+\begin{itemize}
+\item Recocido simulado, SA (Kirkpatrick et al., 1983; \arch{recocido\_simulado.py}): en cada paso prueba un solo intercambio al azar y lo acepta si mejora o, si empeora, con una probabilidad que baja a medida que la ``temperatura'' disminuye; al enfriarse vuelve a calentar desde la mejor solución (Algoritmo~\ref{alg:sa}).
+\item Búsqueda tabú iterada, ITS (Glover, 1989; Misevicius, 2005; \arch{busqueda\_tabu\_iterada.py}): evalúa todo el vecindario, aplica el mejor intercambio permitido aunque empeore y prohíbe deshacerlo durante 10 a 20 pasos (lista tabú); cuando se estanca, perturba la solución (Algoritmo~\ref{alg:its}).
+\item Búsqueda local iterada, ILS (Lourenço et al., 2003; Andrade et al., 2019; \arch{busqueda\_local\_iterada.py}): aplica el mejor intercambio mientras baje $f(x)$ y, al llegar a un óptimo local, perturba con $k$ intercambios al azar (Algoritmo~\ref{alg:ils}).
+\item Búsqueda de vecindario variable, VNS (Mladenovi\'c y Hansen, 1997; \arch{busqueda\_vecindario\_variable.py}): usa el descenso de la ILS, pero la perturbación crece mientras no hay mejoras y vuelve a ser pequeña cuando la hay (Algoritmo~\ref{alg:vns}).
+\item Búsqueda adaptativa en vecindarios grandes, ALNS (Ropke y Pisinger, 2006; \arch{busqueda\_adaptativa\_vecindario\_grande.py}): retira 8 sesiones de 2 cursos y las vuelve a ubicar, eligiendo entre varios operadores de destrucción y reparación según su éxito anterior (Algoritmo~\ref{alg:alns}).
+\item Algoritmo genético, GA (Holland, 1975; \arch{algoritmo\_genetico.py}): mantiene 15 horarios y crea hijos que heredan la semana completa de cada curso de uno de dos padres; luego los muta, los mejora y reemplaza al peor (Algoritmo~\ref{alg:ga}).
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{$\textsc{SA}(x_0, T_0, T_f, \alpha, m, \rho)$: recocido simulado}
+\label{alg:sa}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $x_0$: solución inicial; $T_0, T_f$: temperaturas inicial y de recalentamiento; $\alpha \in (0,1)$: tasa de enfriamiento; $m$: propuestas por temperatura; $\rho$: escala (1 en la fase 1; $w_V/W$ en la fase 2).
+\Ensure Mejor horario encontrado $x^*$.
+\State $x \gets x_0$;\; $x^* \gets x$;\; $\theta \gets \rho T_0$;\; $i \gets 0$;\; $q \gets 0$
+\While{$\neg\,\textsc{Parar}$} \Comment{$f(x) = 0 \vee t \ge T \vee q \ge K$}
+  \State $i \gets i + 1$
+  \State $(c, \pi) \gets$ intercambio al azar de una sesión en conflicto de $N(x)$
+  \State $\Delta \gets \textsc{Mover}(c, \pi)$ \Comment{evalúa y aplica}
+  \If{$\Delta \le 0 \vee \xi < e^{-\Delta/\theta}$ con $\xi \sim U(0,1)$} \Comment{criterio de Metropolis}
+    \State $q \gets q + 1$;\; $\textsc{ActualizarMejor}$
+  \Else
+    \State $\textsc{Mover}(c, \pi^{-1})$ \Comment{rechaza y revierte}
+  \EndIf
+  \If{$i \modop m = 0$}
+    \State $\theta \gets \alpha\,\theta$ \Comment{enfriamiento geométrico}
+    \If{$\theta < \rho T_f$}
+      \State $\theta \gets \rho T_0$;\; $x \gets x^*$ \Comment{recalentamiento desde la mejor}
+    \EndIf
+  \EndIf
+\EndWhile
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{$\textsc{ITS}(x_0, k, \tau_{\minop}, \tau_r, L_T)$: búsqueda tabú iterada}
+\label{alg:its}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $x_0$: solución inicial; $k$: intercambios por perturbación; $\tau_{\minop}, \tau_r$: permanencia tabú; $L_T$: pasos sin mejora que cierran cada búsqueda tabú.
+\Ensure Mejor horario encontrado $x^*$.
+\Procedure{BúsquedaTabú}{}
+  \State $\Theta(\cdot) \gets -1$;\; $x_T \gets x$;\; $\nu \gets 0$ \Comment{memoria tabú y contador}
+  \While{$\nu < L_T \wedge \neg\,\textsc{Parar}$}
+    \State $\mathit{Adm}(c, \pi, \Delta) \equiv f(x) + \Delta < f(x^*) \vee \Theta(\sigma, \pi(\pos(\sigma))) \le q,\; \forall \sigma \in A(\pi)$
+    \State $(\mu, \Delta) \gets \textsc{MejorMovimiento}(N(x), \mathit{Adm})$ \Comment{con aspiración}
+    \If{$\mu = \text{nulo}$}
+      \State \textbf{break} \Comment{no hay movimientos admisibles}
+    \EndIf
+    \ForAll{$\sigma \in A(\mu)$}
+      \State $\Theta(\sigma, \pos(\sigma)) \gets q + \tau_{\minop} + \tau$, con $\tau \sim \Unif\{0, \dots, \tau_r\}$
+    \EndFor
+    \State $\textsc{Mover}(\mu)$;\; $q \gets q + 1$;\; $\textsc{ActualizarMejor}$ \Comment{se aplica aunque empeore}
+    \If{$f(x) < f(x_T)$}
+      \State $x_T \gets x$;\; $\nu \gets 0$
+    \Else
+      \State $\nu \gets \nu + 1$
+    \EndIf
+  \EndWhile
+  \State $x \gets x_T$ \Comment{mejor solución del ciclo tabú}
+\EndProcedure
+\State $x \gets x_0$;\; $x^* \gets x$;\; $q \gets 0$;\; $\textsc{BúsquedaTabú}$;\; $\bar{x} \gets x$
+\While{$\neg\,\textsc{Parar}$}
+  \State $\textsc{Perturbar}(k)$;\; $\textsc{BúsquedaTabú}$
+  \If{$f(x) \le f(\bar{x})$}
+    \State $\bar{x} \gets x$ \Comment{aceptación: mejor o igual}
+  \Else
+    \State $x \gets \bar{x}$
+  \EndIf
+\EndWhile
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+Los parámetros de cada metaheurística se calibran con pruebas sobre las semillas 1 a 5 y un límite de 30 segundos, eligiendo la configuración con mejor equilibrio entre el tiempo típico y el peor caso. Los valores elegidos se detallan en la Tabla~\ref{tab:parametros} del Anexo~C. En todos los casos se fija un máximo de 150.000 pasos y el vecindario se limita a las sesiones en conflicto, porque evaluar el vecindario completo es unas 25 veces más lento e impide llegar a un horario factible en 30 segundos.
+
+\subsection{Plataforma Web: el Prototipo}
+
+Para entregar a la UTP una herramienta que no exija saber programar, se construye un prototipo web (carpeta \arch{Prototipos} del repositorio), una aplicación ligera en HTML, CSS y JavaScript que funciona abriendo el archivo \arch{index.html} para consultar horarios y que se conecta a Python (\arch{servidor.py}, en un computador local o en la nube) para ejecutar los algoritmos y exportar documentos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{imagenes/p21_img1.jpeg}\hfill
+\includegraphics[width=0.49\textwidth]{imagenes/p21_img2.jpeg}
+\caption{Menú Inicial del Prototipo (Izquierda) y Semana de 3° Medio A en la Propuesta 2027 (Derecha)}
+\label{fig:prototipo_inicio}
+\fuente{Elaboración propia.}
+\end{figure}
+
+La interfaz ofrece cinco vistas: Cursos (semana de cada curso con hora de salida, recreos y co-docentes), Docentes (carga semanal y ventanas marcadas), Salas y gimnasios (ocupación de los 12 recintos y 2 gimnasios), Por bloque (todo el colegio en un momento de la semana) y Auditoría, donde un validador independiente (\arch{validador.py}) revisa cada regla obligatoria y detalla las ventanas por docente y día (Figura~\ref{fig:prototipo_inicio} y Anexo~D). Desde la barra superior se puede cambiar entre el horario oficial 2026 y los horarios generados para 2027.
+
+El modo desarrollador agrega la pestaña Edición, pensada para los cambios durante el año escolar: modificar la dotación de docentes, reasignar profesor, curso y asignatura, editar las franjas de electivos (fijas o móviles), resolver de nuevo el horario (Figura~\ref{fig:proto_dev} del Anexo~D) y comparar métodos. Después de cada cambio, el prototipo consulta el modelo elástico y avisa en uno o dos segundos si el cambio hace imposible armar un horario sin choques. Por último, los horarios se descargan en los formatos del colegio: un libro Excel igual a la planilla \textit{HORARIO CURSOS 2026} (\arch{exportador\_excel.py}), fichas por curso en PDF o Word y la distribución horaria docente por departamento.
+
+% =============================================================================
+% CAPÍTULO 4: DESCRIPCIÓN DE LOS RESULTADOS
+% =============================================================================
+\clearpage
+\section{Descripción de los Resultados}
+
+\subsection{Análisis de Resultados}
+
+\subsubsection{Diseño del Experimento Computacional}
+
+Para evaluar los siete enfoques implementados, el modelo matemático resuelto con CP-SAT (con 1 y con 16 hilos de procesamiento) y las seis metaheurísticas (con 1 hilo), se realiza un experimento sobre la instancia oficial 2026 (\arch{comparar\_metaheuristicas.py}). El diseño combina dos decisiones y genera cuatro escenarios (Tabla~\ref{tab:escenarios}): mantener las franjas de electivos fijas o dejarlas móviles, y buscar solo un horario factible ($w_V = 0$) o minimizar además las ventanas docentes ($w_V = 1$).
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Ubicación de los electivos & \makecell{Solo horario factible\\($w_V = 0$)} & \makecell{Factible y con pocas ventanas\\($w_V = 1$)} \\
+\midrule
+Franjas fijas (bloques oficiales 2026) & Escenario E1 & Escenario E2 \\
+Franjas móviles (las decide el método) & Escenario E3 & Escenario E4 \\
+\bottomrule
+\end{tabular}
+\caption{Escenarios del Experimento Computacional}
+\label{tab:escenarios}
+\fuente{Elaboración propia.}
+\end{table}
+
+Cada metaheurística se ejecuta con 10 semillas (puntos de partida aleatorios distintos) y un límite de 30 segundos por escenario, y además con 300 segundos y 3 semillas en los dos escenarios con minimización de ventanas (E2 y E4). CP-SAT se ejecuta con 5 semillas en E1 y E3, y con 3 semillas a 30 segundos y 1 ejecución a 300 segundos en E2 y E4. En total se realizan 312 ejecuciones (288 el 28 de noviembre y 24 complementarias a 300~s en E2 y E4 el 29 de noviembre) en un equipo con procesador AMD Ryzen 7 7700 (8 núcleos, 16 hilos), tarjeta gráfica NVIDIA GeForce RTX 5060 y 32~GB de memoria RAM DDR5 (ficha completa en el Anexo~C); tanto las metaheurísticas como el solver CP-SAT operan exclusivamente en CPU, sin aceleración por GPU. Se utiliza CP-SAT como solver de referencia por ser gratuito, ya que la licencia académica de Gurobi expiró durante la última semana del proyecto. Todos los horarios obtenidos se validan con el auditor independiente del prototipo.
+
+Para facilitar la comparación directa entre escenarios, los resultados de E1, E2, E3 y E4 se presentan en cuatro tablas estandarizadas con los mismos ocho métodos en el mismo orden (Tablas~\ref{tab:e1} a~\ref{tab:e4}): proporción de horarios factibles en 30~s, tiempo típico (mediana) hasta el primer horario factible, ventanas docentes promedio en 30~s y docentes afectados (de 37); en los escenarios con minimización de ventanas (E2 y E4) se añade además la columna de ventanas promedio con un límite de 300~s.
+
+\subsubsection{Resultados con Franjas Fijas: Escenarios E1 y E2}
+
+La Tabla~\ref{tab:e1} y la Figura~\ref{fig:tiempos} muestran el desempeño de cada método en el escenario E1 (franjas fijas, solo búsqueda de factibilidad, $w_V = 0$).
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Método & \makecell{Factibles\\(30\,s)} & \makecell{Tiempo a\\factible [s]} & \makecell{Ventanas\\(30\,s)} & \makecell{Docentes\\afectados} \\
+\midrule
+CP-SAT (16 hilos)            & 5/5   & 0,40 & 127 & 31 \\
+GA (algoritmo genético)      & 10/10 & 0,83 & 132 & 32 \\
+ALNS (vecindarios grandes)   & 10/10 & 4,01 & 124 & 32 \\
+SA (recocido simulado)       & 10/10 & 0,22 & 130 & 32 \\
+ILS (búsqueda local iterada) & 9/10  & 8,52 & 122 & 31 \\
+VNS (vecindario variable)    & 10/10 & 5,11 & 130 & 32 \\
+ITS (búsqueda tabú iterada)  & 10/10 & 1,08 & 132 & 32 \\
+CP-SAT (1 hilo)              & 5/5   & 1,23 & 130 & 33 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados Estandarizados en el Escenario E1: Franjas Fijas, Solo Factible ($w_V = 0$)}
+\label{tab:e1}
+\fuente{Elaboración propia.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=0.76\textwidth,
+  height=4.6cm,
+  xmode=log,
+  log basis x=10,
+  log origin=infty,
+  xmin=0.1, xmax=20,
+  xtick={0.1,0.2,0.5,1,2,5,10,20},
+  xticklabels={0{,}1,0{,}2,0{,}5,1,2,5,10,20},
+  xlabel={Segundos hasta el primer horario factible, franjas fijas (escala logarítmica)},
+  xlabel style={font=\small},
+  symbolic y coords={ILS,VNS,ALNS,{CP-SAT (1 hilo)},ITS,GA,{CP-SAT (16 hilos)},SA},
+  ytick=data,
+  ytick style={draw=none},
+  tick label style={font=\footnotesize, text=gristexto},
+  axis line style={gris},
+  xmajorgrids,
+  grid style={gris!60},
+  bar width=7.5pt,
+  enlarge y limits=0.10,
+  nodes near coords,
+  nodes near coords align={anchor=west},
+  point meta=explicit symbolic,
+  every node near coord/.append style={font=\footnotesize, text=black, xshift=2pt}
+]
+\addplot[fill=cazul, draw=none] coordinates {
+  (0.22,SA) [{0,22 s}]
+  (0.40,{CP-SAT (16 hilos)}) [{0,40 s}]
+  (0.83,GA) [{0,83 s}]
+  (1.08,ITS) [{1,08 s}]
+  (1.23,{CP-SAT (1 hilo)}) [{1,23 s}]
+  (4.01,ALNS) [{4,01 s}]
+  (5.11,VNS) [{5,11 s}]
+  (8.52,ILS) [{8,52 s}]
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Tiempo Típico hasta el Primer Horario Factible por Método con Franjas Fijas (E1)}
+\label{fig:tiempos}
+\fuente{Elaboración propia.}
+\end{figure}
+
+Obtener un horario válido deja de ser un problema: todos los métodos lo consiguen en segundos, frente a las semanas del proceso manual. En E1 el SA es el más rápido (0,22~s), porque en cada paso evalúa un solo intercambio, mientras que ILS, ITS y VNS revisan todo el vecindario. CP-SAT con 16 hilos es el más estable: tarda 0,40~s y su peor caso es 0,44~s. ITS y GA logran el 100~\% de horarios factibles en torno a 1 segundo, mientras que ILS, VNS y ALNS son más lentos y variables. Sin embargo, al no incluir las ventanas en el objetivo, todos los métodos entregan entre 122 y 132 ventanas semanales, afectando a entre 31 y 33 de los 37 docentes, con un máximo típico de 9 a 11 ventanas en el profesor más perjudicado.
+
+Al incorporar las ventanas docentes en el objetivo ($w_V = 1$, escenario E2), las diferencias entre los métodos se vuelven decisivas (Tabla~\ref{tab:e2}).
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Método & \makecell{Factibles\\(30\,s)} & \makecell{Tiempo a\\factible [s]} & \makecell{Ventanas\\(30\,s)} & \makecell{Docentes\\afectados} & \makecell{Ventanas\\(300\,s)} \\
+\midrule
+CP-SAT (16 hilos)            & 3/3   & 0,58  & 3   & 3  & 1 (óptimo) \\
+GA (algoritmo genético)      & 10/10 & 1,21  & 31  & 16 & 19 \\
+ALNS (vecindarios grandes)   & 10/10 & 5,65  & 35  & 17 & 16 \\
+SA (recocido simulado)       & 10/10 & 0,28  & 43  & 18 & 37 \\
+ILS (búsqueda local iterada) & 9/10  & 10,51 & 57  & 22 & 18 \\
+VNS (vecindario variable)    & 10/10 & 6,69  & 65  & 25 & 21 \\
+ITS (búsqueda tabú iterada)  & 10/10 & 1,35  & 71  & 26 & 51 \\
+CP-SAT (1 hilo)              & 3/3   & 2,58  & 125 & 29 & 102 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados Estandarizados en el Escenario E2: Franjas Fijas, Minimización de Ventanas ($w_V = 1$)}
+\label{tab:e2}
+\fuente{Elaboración propia.}
+\end{table}
+
+Con 30 segundos, CP-SAT con 16 hilos deja en promedio 3 ventanas (solo 3 docentes afectados), diez veces menos que las mejores metaheurísticas, GA (31) y ALNS (35). Con 300 segundos llega a una sola ventana en todo el colegio y, a los 127 segundos, demuestra que ese valor es óptimo, porque su cota inferior también es 1. Entre las metaheurísticas con 300 segundos, ALNS (16), ILS (18), GA (19) y VNS (21) convergen a un rango cercano (el mejor resultado individual es de 12 ventanas, logrado por ALNS), mientras que SA (37) e ITS (51) quedan atrás. La Figura~\ref{fig:convergencia} muestra cómo baja el número de ventanas en el tiempo: a los 2 segundos CP-SAT ya tiene 32 ventanas, mientras el GA recién encuentra su primer horario factible, con 123. Con un solo hilo, CP-SAT casi no reduce las ventanas (102 a los 300 segundos), por lo que su ventaja depende del trabajo en paralelo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.86\textwidth,
+  height=4.7cm,
+  xmode=log,
+  log basis x=10,
+  xmin=0.2, xmax=300,
+  ymin=0, ymax=140,
+  xtick={0.2,1,2,10,30,127,300},
+  xticklabels={0{,}2,1,2,10,30,127,300},
+  ytick={0,50,100},
+  xlabel={Tiempo de cómputo en segundos (escala logarítmica)},
+  ylabel={Ventanas docentes},
+  label style={font=\small},
+  tick label style={font=\footnotesize, text=gristexto},
+  axis line style={gris},
+  xmajorgrids, ymajorgrids,
+  grid style={gris!60},
+  legend pos=north east,
+  legend cell align=left,
+  legend style={font=\footnotesize, draw=none, fill=white, fill opacity=0.85, text opacity=1}
+]
+\addplot[const plot, udeccolor, line width=1.1pt] coordinates {
+  (0.762,113) (0.812,111) (0.843,110) (0.843,109) (0.853,108) (0.853,107)
+  (0.863,106) (0.863,105) (0.882,104) (0.892,103) (0.902,102) (0.902,101)
+  (0.912,98) (0.912,97) (0.943,96) (0.953,95) (0.953,94) (0.973,93)
+  (0.983,92) (0.983,91) (1.032,90) (1.032,83) (1.032,76) (1.032,75)
+  (1.042,74) (1.042,73) (1.052,72) (1.052,71) (1.062,70) (1.103,69)
+  (1.143,68) (1.143,67) (1.153,66) (1.153,65) (1.163,64) (1.282,61)
+  (1.312,60) (1.423,59) (1.433,58) (1.472,54) (1.472,52) (1.702,45)
+  (1.702,44) (1.712,43) (1.732,42) (1.913,32) (2.322,30) (2.333,29)
+  (2.462,27) (2.522,24) (2.812,21) (3.002,17) (3.083,16) (3.083,15)
+  (3.312,14) (3.373,13) (3.433,10) (4.043,9) (4.843,8) (4.843,7)
+  (7.572,3) (48.383,2) (127.052,1) (300.000,1)
+};
+\addlegendentry{CP-SAT (16 hilos)}
+\addplot[const plot, cverde, line width=1.0pt] coordinates {
+  (1.981,123) (2.052,113) (2.079,109) (2.125,108) (2.197,104) (2.391,103)
+  (2.406,100) (2.585,99) (2.687,98) (2.768,95) (2.805,94) (3.040,86)
+  (3.109,84) (3.305,83) (3.498,82) (3.661,78) (3.923,76) (4.307,74)
+  (4.596,72) (5.013,68) (5.293,67) (5.775,65) (5.860,64) (6.093,62)
+  (6.122,60) (6.696,58) (6.844,56) (6.986,51) (6.992,50) (8.016,49)
+  (8.359,47) (8.557,45) (9.039,44) (9.319,42) (9.563,40) (11.738,39)
+  (14.686,37) (15.053,35) (16.349,34) (16.746,33) (17.044,32) (21.159,31)
+  (31.506,30) (51.707,28) (53.491,26) (125.581,25) (152.420,23) (178.790,21)
+  (300.000,21)
+};
+\addlegendentry{GA}
+\addplot[const plot, calns, line width=1.0pt] coordinates {
+  (5.766,107) (5.781,103) (5.825,101) (6.058,100) (6.076,99) (6.110,97)
+  (6.190,95) (6.222,93) (6.250,92) (6.280,90) (6.294,85) (6.301,83)
+  (6.333,81) (6.393,78) (6.446,76) (6.455,74) (6.474,72) (6.513,70)
+  (6.531,68) (6.581,67) (6.610,66) (6.714,61) (6.961,59) (7.100,55)
+  (7.145,53) (7.403,51) (7.734,49) (7.855,48) (8.081,47) (9.089,46)
+  (9.889,45) (15.848,43) (15.860,42) (15.940,40) (16.666,39) (17.086,37)
+  (28.739,35) (28.841,33) (31.626,31) (35.763,29) (36.636,28) (62.659,26)
+  (65.770,25) (79.061,24) (79.419,22) (79.433,20) (86.822,18) (114.971,17)
+  (257.957,16) (300.000,16)
+};
+\addlegendentry{ALNS}
+\addplot[only marks, mark=*, mark size=2.2pt, color=crojo, forget plot] coordinates {(127.052,1)};
+\node[font=\footnotesize, text=crojo, anchor=south east] at (axis cs:118,8) {óptimo: 1 ventana (127 s)};
+\end{axis}
+\end{tikzpicture}
+\caption{Evolución de las Ventanas Docentes en el Tiempo con Franjas Fijas (E2, Semilla 1)}
+\label{fig:convergencia}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\subsubsection{Resultados con Franjas Móviles: Escenarios E3 y E4}
+
+Las Tablas~\ref{tab:e3} y~\ref{tab:e4} reproducen exactamente la misma estructura de evaluación cuando el método decide también la ubicación de las seis franjas de electivos de 3° y 4° medio (escenarios E3 y E4).
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Método & \makecell{Factibles\\(30\,s)} & \makecell{Tiempo a\\factible [s]} & \makecell{Ventanas\\(30\,s)} & \makecell{Docentes\\afectados} \\
+\midrule
+CP-SAT (16 hilos)            & 5/5   & 0,50  & 128 & 31 \\
+GA (algoritmo genético)      & 10/10 & 1,75  & 143 & 34 \\
+ALNS (vecindarios grandes)   & 10/10 & 13,71 & 133 & 33 \\
+SA (recocido simulado)       & 10/10 & 0,39  & 137 & 33 \\
+ILS (búsqueda local iterada) & 8/10  & 9,05  & 142 & 32 \\
+VNS (vecindario variable)    & 10/10 & 16,35 & 137 & 32 \\
+ITS (búsqueda tabú iterada)  & 10/10 & 1,50  & 132 & 32 \\
+CP-SAT (1 hilo)              & 5/5   & 2,40  & 133 & 31 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados Estandarizados en el Escenario E3: Franjas Móviles, Solo Factible ($w_V = 0$)}
+\label{tab:e3}
+\fuente{Elaboración propia.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Método & \makecell{Factibles\\(30\,s)} & \makecell{Tiempo a\\factible [s]} & \makecell{Ventanas\\(30\,s)} & \makecell{Docentes\\afectados} & \makecell{Ventanas\\(300\,s)} \\
+\midrule
+CP-SAT (16 hilos)            & 3/3   & 0,62  & 1   & 1  & 1 \\
+GA (algoritmo genético)      & 10/10 & 2,47  & 41  & 19 & 19 \\
+ALNS (vecindarios grandes)   & 8/10  & 17,67 & 67  & 23 & 21 \\
+SA (recocido simulado)       & 10/10 & 0,43  & 46  & 20 & 35 \\
+ILS (búsqueda local iterada) & 8/10  & 11,29 & 74  & 26 & 25 \\
+VNS (vecindario variable)    & 7/10  & 13,68 & 77  & 28 & 26 \\
+ITS (búsqueda tabú iterada)  & 10/10 & 1,87  & 76  & 27 & 50 \\
+CP-SAT (1 hilo)              & 3/3   & 9,30  & 118 & 32 & 100 \\
+\bottomrule
+\end{tabular}
+\caption{Resultados Estandarizados en el Escenario E4: Franjas Móviles, Minimización de Ventanas ($w_V = 1$)}
+\label{tab:e4}
+\fuente{Elaboración propia.}
+\end{table}
+
+Al comparar las franjas móviles (Tablas~\ref{tab:e3} y~\ref{tab:e4}) frente a las franjas fijas (Tablas~\ref{tab:e1} y~\ref{tab:e2}), liberar las seis franjas agranda el modelo a 7.658 variables de asignación, aumenta los tiempos hasta factibilidad en todos los métodos y reduce la tasa de factibilidad de ALNS (8/10 en E4), ILS (8/10 en E3 y E4) y VNS (7/10 en E4). En calidad, CP-SAT con 16 hilos alcanza 1 ventana en 30~s y 300~s, pero sin poder demostrar optimalidad en 300 segundos; entre las metaheurísticas con 300~s, GA (19), ALNS (21), ILS (25) y VNS (26) lideran el grupo, mientras que SA (35) e ITS (50) quedan más atrás. Como ambas políticas llegan en la práctica a una sola ventana y mantener las franjas fijas evita alterar la organización ya acordada en 3° y 4° medio, se recomienda trabajar con franjas fijas.
+
+\subsubsection{Explicación de la Ventana Restante con Franjas Fijas y Móviles}
+
+Con \textit{franjas fijas} (E2), la única ventana restante tiene una causa estructural demostrable y recae siempre en el docente Lenguaje 1. Este profesor participa en cuatro franjas de electivos fijas que le dejan exactamente cuatro bloques libres entre clases: el martes en los bloques 5 y 6 y el miércoles en los bloques 3 y 4. Fuera de los electivos solo dicta Lenguaje en 3°A, 3°B y 4°B, pero 3°A y 3°B tienen su tercera franja de electivos justo en esos bloques. Por eso, el único curso que puede ocupar esos huecos es 4°B, cuyo Lenguaje tiene 3 horas semanales: una sesión doble y una simple en días distintos, según la ecuación~(\ref{eq:diaria}). Así cubre como máximo 3 de los 4 bloques y siempre queda una ventana, lo que coincide con la cota inferior igual a 1 y el óptimo demostrado por CP-SAT en 127~s.
+
+Con \textit{franjas móviles} (E4), la situación es distinta. Al permitir que el solver reubique las seis franjas de electivos, el bloqueo de Lenguaje 1 desaparece por completo y dicho docente queda con cero ventanas en todas las soluciones obtenidas con CP-SAT. Además, la única ventana que persiste al finalizar los 300~s no está anclada a un mismo profesor: en la ejecución de 300~s recae en Inglés 1 (miércoles, bloque 4 libre tras la sesión simple de Orientación de 5°B en el bloque 3), mientras que en las semillas de 30~s con una ventana aparece en Química (lunes, bloque 7 libre antes de la sesión simple de Orientación de 1° medio A en el bloque 8) o en Física (miércoles, bloque 5 libre antes de una sesión simple de 4°A en el bloque 6). En todos los casos el origen es el mismo: una sesión simple de 45 minutos queda intercalada entre pares pedagógicos de 90 minutos dentro de la jornada diaria del docente, dejando vacío el bloque complementario del par. A diferencia de E2, en E4 la cota inferior de CP-SAT permanece en 0 al vencer el límite de 300~s: el aumento a 11.794 variables y la simetría introducida al liberar las seis franjas impiden al solver tanto construir un horario global con cero ventanas como demostrar matemáticamente que 0 sea infactible dentro del presupuesto de tiempo. En la práctica, esto confirma que liberar las franjas de electivos no elimina esa última ventana en tiempos razonables y pierde la garantía de optimalidad que sí se obtiene con franjas fijas.
+
+\subsubsection{Efecto en la Jornada de los Docentes}
+
+Reducir las ventanas no empeora otros aspectos del horario: todos los horarios factibles mantienen el 92~\% de las horas en bloques dobles de 90 minutos y no tienen violaciones de reglas obligatorias. Al contrastar los indicadores docentes de las Tablas~\ref{tab:e1} y~\ref{tab:e2} junto con la Figura~\ref{fig:histograma}, el cambio sobre los 37 profesores es contundente: en un horario que solo busca ser factible (E1), el promedio ronda las 128 ventanas semanales, 32 docentes tienen al menos una ventana y el más afectado acumula en promedio 10; con minimización de ventanas en 30~s (E2), el promedio general baja a 51 ventanas y 20 docentes afectados, mientras que en el mejor horario (CP-SAT en 127~s), 36 de los 37 docentes disfrutan de una jornada continua sin ninguna espera intermedia.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=1.5pt,
+  bar width=6.5pt,
+  width=0.92\textwidth,
+  height=3.8cm,
+  ymin=0, ymax=40,
+  ytick={0,10,20,30},
+  ylabel={Docentes},
+  xlabel={Ventanas del docente en la semana},
+  label style={font=\small},
+  tick label style={font=\footnotesize, text=gristexto},
+  axis line style={gris},
+  ymajorgrids,
+  grid style={gris!60},
+  symbolic x coords={k0,k1,k2,k3,k4,k5,k6,k7,k8,k9,k10},
+  xticklabels={0,1,2,3,4,5,6,7,8,9,{$\ge$10}},
+  xtick=data,
+  enlarge x limits=0.06,
+  legend pos=north east,
+  legend cell align=left,
+  legend style={font=\footnotesize, draw=none, fill=none}
+]
+\addplot[fill=csin, draw=none] coordinates {
+  (k0,5) (k1,2) (k2,7) (k3,8) (k4,7) (k5,2) (k6,2) (k7,0) (k8,0) (k9,3) (k10,1)
+};
+\addlegendentry{Solo factible (E1): 128 ventanas}
+\addplot[fill=cverde, draw=none] coordinates {
+  (k0,36) (k1,1) (k2,0) (k3,0) (k4,0) (k5,0) (k6,0) (k7,0) (k8,0) (k9,0) (k10,0)
+};
+\addlegendentry{Mejor horario (E2): 1 ventana}
+\end{axis}
+\end{tikzpicture}
+\caption{Número de Docentes según sus Ventanas Semanales: Horario Solo Factible (E1) y Mejor Horario (E2)}
+\label{fig:histograma}
+\fuente{Elaboración propia.}
+\end{figure}
+
+La Figura~\ref{fig:docente_semana} muestra el caso del docente Ed.~Física~1, cuya semana pasa de 11 ventanas repartidas en cuatro días a ninguna.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.92cm, y=0.78cm, font=\scriptsize]
+\node[font=\small\bfseries, anchor=south] at (3.25,0.55) {Solo factible (E1): 11 ventanas};
+\node[anchor=south] at (0.65,0.02) {Lu};
+\node[anchor=south] at (1.95,0.02) {Ma};
+\node[anchor=south] at (3.25,0.02) {Mi};
+\node[anchor=south] at (4.55,0.02) {Ju};
+\node[anchor=south] at (5.85,0.02) {Vi};
+\foreach \b/\y in {1/-0.21,2/-0.65,3/-1.07,4/-1.50,5/-1.94,6/-2.36,7/-2.79,8/-3.23,9/-3.65,10/-4.08}{
+  \node[anchor=east, text=gristexto] at (-0.05,\y) {\b};
+}
+% Grilla vacía base
+\foreach \col in {0,1,2,3,4}{
+  \foreach \row in {0,1,2,3,4,5,6,7,8,9}{
+    \draw[gris] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+  }
+}
+% Clases E1
+\foreach \col/\row/\lbl in {
+  0/0/3B-B, 0/1/3B-B, 0/2/7B-B, 0/3/7B-B, 0/6/5B-B, 0/7/5B-B,
+  1/4/4B-A, 1/6/6B-A, 1/7/6B-A,
+  2/0/4B-A, 2/1/4B-A, 2/6/3B-B,
+  3/0/4B-B, 3/1/4B-B, 3/6/6B-B, 3/7/6B-B,
+  4/6/4B-B}{
+  \fill[cazul!22] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+  \node at (\col*1.30+0.65, -\row*0.43-0.215) {\lbl};
+  \draw[gris] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+}
+% Ventanas rayadas E1
+\foreach \col/\row in {0/4, 0/5, 1/5, 2/2, 2/3, 2/4, 2/5, 3/2, 3/3, 3/4, 3/5}{
+  \fill[pattern=north east lines, pattern color=crojo] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+  \draw[crojo, line width=0.7pt] (\col*1.30+0.04, -\row*0.43-0.39) rectangle (\col*1.30+1.26, -\row*0.43-0.04);
+  \draw[gris] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+}
+\node[anchor=north] at (3.25,-4.42) {11 ventanas en la semana};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[x=0.92cm, y=0.78cm, font=\scriptsize]
+\node[font=\small\bfseries, anchor=south] at (3.25,0.55) {Mejor horario (E2): 0 ventanas};
+\node[anchor=south] at (0.65,0.02) {Lu};
+\node[anchor=south] at (1.95,0.02) {Ma};
+\node[anchor=south] at (3.25,0.02) {Mi};
+\node[anchor=south] at (4.55,0.02) {Ju};
+\node[anchor=south] at (5.85,0.02) {Vi};
+\foreach \b/\y in {1/-0.21,2/-0.65,3/-1.07,4/-1.50,5/-1.94,6/-2.36,7/-2.79,8/-3.23,9/-3.65,10/-4.08}{
+  \node[anchor=east, text=gristexto] at (-0.05,\y) {\b};
+}
+\foreach \col in {0,1,2,3,4}{
+  \foreach \row in {0,1,2,3,4,5,6,7,8,9}{
+    \draw[gris] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+  }
+}
+% Clases E2
+\foreach \col/\row/\lbl in {
+  0/6/4B-B, 0/7/4B-B,
+  1/5/4B-B, 1/6/7B-B, 1/7/7B-B,
+  2/4/3B-B,
+  3/2/5B-B, 3/3/5B-B, 3/4/3B-B, 3/5/3B-B, 3/6/4B-A, 3/7/4B-A,
+  4/2/6B-A, 4/3/6B-A, 4/4/6B-B, 4/5/6B-B, 4/6/4B-A}{
+  \fill[cazul!22] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+  \node at (\col*1.30+0.65, -\row*0.43-0.215) {\lbl};
+  \draw[gris] (\col*1.30, -\row*0.43-0.43) rectangle (\col*1.30+1.30, -\row*0.43);
+}
+\node[anchor=north] at (3.25,-4.42) {0 ventanas en la semana};
+\end{tikzpicture}
+\caption{Semana del Docente Ed. Física 1 en el Horario Solo Factible (Izquierda, Ventanas Rayadas) y en el Mejor Horario (Derecha)}
+\label{fig:docente_semana}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\subsubsection{Comparación con el Horario Oficial 2026}
+
+Para comparar la propuesta con la situación actual, el horario oficial de la planilla \textit{HORARIO CURSOS 2026} se carga en el prototipo y se revisa con las mismas reglas de auditoría (Figura~\ref{fig:auditoria}). Es importante aclarar que los documentos oficiales entregados por el establecimiento (\textit{HORARIO CURSOS 2026} y \textit{DISTRIBUCIÓN HORARIA 2026}) presentan errores e inconsistencias de registro: la planilla de cursos no indica el docente asignado a cada bloque y, al cruzarla con la distribución horaria docente, aparecen desajustes, duplicaciones y diferencias propias de archivos mantenidos manualmente (documentados en el Anexo~C). Dado que el colegio imparte sus clases de manera regular durante el año escolar, debe asumirse que el horario oficial 2026 aplicado efectivamente en aula opera sin conflictos reales (un mismo docente no puede dictar dos clases simultáneas), por lo que los 33 incumplimientos reportados por el validador corresponden a errores de la documentación enviada que en la práctica se corrigen informalmente sin actualizar las planillas. La Tabla~\ref{tab:comparacion_2026} resume la comparación.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{imagenes/p26_img1.jpeg}\hfill
+\includegraphics[width=0.49\textwidth]{imagenes/p26_img2.jpeg}
+\caption{Auditoría en el Prototipo: Horario Oficial 2026 (Izquierda) y Propuesta Óptima 2027 (Derecha)}
+\label{fig:auditoria}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Indicador & \makecell{Horario oficial\\2026 (manual)} & \makecell{Propuesta 2027\\solo factible (E1)} & \makecell{Propuesta 2027\\óptima (E2)} \\
+\midrule
+Bloques asignados / esperados & 930 / 930 & 930 / 930 & 930 / 930 \\
+Choques de docentes & 30 & 0 & 0 \\
+Asignaturas repetidas en un mismo día & 3 & 0 & 0 \\
+Asignaturas troncales separadas en el día & 3 & 0 & 0 \\
+Excesos en salas, gimnasios y electivos & 0 & 0 & 0 \\
+Penalización $1000 \cdot H(x)$ & 33.000 & 0 & 0 \\
+Ventanas docentes en la semana & 120 & 128 & 1 \\
+Horas en bloques dobles & 92~\% & 92~\% & 92~\% \\
+Tiempo de elaboración & semanas & 0,40~s & 127~s \\
+\bottomrule
+\end{tabular}
+\caption{Comparación entre el Horario Oficial 2026 y los Horarios Generados con CP-SAT (16 Hilos)}
+\label{tab:comparacion_2026}
+\fuente{Elaboración propia.}
+\end{table}
+
+La comparación muestra dos resultados relevantes. Primero, aunque se asuma que el horario oficial 2026 funciona sin conflictos en la operación diaria, disponer de una base de datos unificada y auditable elimina de raíz los 33 desajustes presentes en la documentación original y garantiza el cumplimiento verificable de todas las reglas con un 92~\% de horas en bloques dobles. Segundo, un horario que solo busca ser factible (E1) presenta tantas ventanas como el horario manual (128 frente a 120), lo que confirma que reducir los tiempos de espera docentes solo se logra al incluir explícitamente las ventanas en la función objetivo.
+
+\subsubsection{Síntesis de los Métodos Evaluados y Ventaja del Modelo Exacto}
+
+La Tabla~\ref{tab:sintesis} reúne, para cada método, su desempeño en rapidez y en calidad y el uso que se recomienda darle en el colegio.
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}lcc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Método & \makecell{Tiempo hasta\\factible (E1)} & \makecell{Ventanas\\(E2, 30\,s)} & Fortaleza principal & Uso recomendado \\
+\midrule
+CP-SAT (16 hilos) & 0,40~s & 3 & Rápido, estable y demuestra el óptimo & Horario oficial definitivo \\
+SA & 0,22~s & 43 & El más rápido en eliminar choques & Respuestas inmediatas en el prototipo \\
+GA & 0,83~s & 31 & Mejor metaheurística en ventanas & Alternativa sin solver externo \\
+ALNS & 4,01~s & 35 & Buena calidad con más tiempo & Alternativa sin solver externo \\
+ITS & 1,08~s & 71 & Estable en factibilidad & Pruebas rápidas \\
+VNS & 5,11~s & 65 & Escapa de estancamientos & Solo como referencia \\
+ILS & 8,52~s & 57 & Método más simple & Solo como referencia \\
+CP-SAT (1 hilo) & 1,23~s & 125 & Factible sin paralelismo & No recomendado para calidad \\
+\bottomrule
+\end{tabularx}
+\caption{Síntesis del Desempeño y Uso Recomendado de Cada Método}
+\label{tab:sintesis}
+\fuente{Elaboración propia.}
+\end{table}
+
+Los resultados confirman que, para el caso específico del Colegio Madres Dominicas, el modelo exacto resuelto con CP-SAT en paralelo supera ampliamente a las seis metaheurísticas en calidad de solución (1 ventana óptima demostrada frente a 16--51 ventanas en 300~s). Esta superioridad se explica por tres factores propios de esta instancia y del entorno de ejecución:
+\begin{itemize}
+\item \textit{Tamaño acotado del modelo en variables y restricciones:} al modelar por sesiones dobles y simples en lugar de bloque a bloque, la instancia completa del colegio (24 cursos, 37 docentes y 930 bloques) requiere únicamente 6.920 variables binarias y 3.384 restricciones en el escenario solo factible (E1), 11.026 variables y 10.104 restricciones al minimizar ventanas con franjas fijas (E2), y hasta 11.794 variables y 10.278 restricciones con franjas móviles (E4). En este orden de magnitud (alrededor de 11.000 variables), los algoritmos modernos de preprocesamiento, propagación de restricciones y ramificación con cotas de CP-SAT resuelven el problema de manera global sin sufrir la explosión combinatoria típica de instituciones mucho más grandes.
+\item \textit{Acoplamiento global de las ventanas docentes:} las metaheurísticas trabajan sobre vecindarios locales dentro de un curso a la vez; para eliminar las últimas ventanas se requieren cadenas coordinadas de intercambios simultáneos en varios cursos y profesores, lo que provoca estancamiento en mínimos locales. El modelo exacto, en cambio, coordina todas las asignaciones simultáneamente y certifica el óptimo al igualar la cota inferior.
+\item \textit{Aprovechamiento del hardware multinúcleo:} en el equipo de pruebas (CPU AMD Ryzen 7 7700 de 8 núcleos y 16 hilos, GPU RTX 5060 y 32~GB de RAM DDR5), CP-SAT despliega un portafolio paralelo de búsqueda sobre los 16 hilos y aprovecha la memoria disponible para mantener árboles de búsqueda y cláusulas aprendidas, logrando 3 ventanas en 30~s y el óptimo de 1 ventana en 127~s (mientras que limitado a 1 hilo queda en 102 ventanas). Las metaheurísticas, en cambio, se ejecutan secuencialmente en un solo hilo, aunque conservan valor como alternativa ligera, sin solver externo y útil para respuestas interactivas o para instancias de mayor escala donde el número de variables crezca en un orden de magnitud.
+\end{itemize}
+
+\subsection{Beneficios Esperados}
+
+La adopción de la herramienta para el año escolar 2027 entrega seis beneficios concretos:
+\begin{itemize}
+\item Reducción de tiempos: armar y verificar el horario pasa de semanas a menos de 1 segundo para un horario factible y a cerca de 2 minutos para el óptimo, lo que libera tiempo de la UTP para la gestión pedagógica.
+\item Cero choques: la auditoría impide desde el origen los choques de docentes, las asignaturas repetidas en el día, los desajustes de electivos y la sobreocupación de recintos.
+\item Mejor jornada docente: pasar de 120 a 1 ventana elimina 119 bloques de espera por semana, equivalentes a 89,25 horas cronológicas, y beneficia a 36 de los 37 profesores.
+\item Respuesta rápida ante cambios: ante licencias o reemplazos, el modo elástico del prototipo indica en 1 a 2 segundos si existe un horario factible y lo recalcula sin prueba y error.
+\item Comparación de alternativas: permite evaluar políticas, como franjas fijas o móviles, y métodos con los mismos indicadores.
+\item Estandarización sin licencias: funciona con software gratuito (Python y OR-Tools) y exporta los mismos formatos Excel, Word y PDF que usa el colegio.
+\end{itemize}
+
+% =============================================================================
+% CAPÍTULO 5: CONCLUSIONES Y RECOMENDACIONES
+% =============================================================================
+\clearpage
+\section{Conclusiones y Recomendaciones}
+
+El proyecto cumple su objetivo general y sus cinco objetivos específicos: el Colegio Madres Dominicas de Concepción dispone de una herramienta que programa de forma automática el horario de sus 24 cursos (37 docentes y 930 bloques semanales), considerando la co-docencia, las jornadas de cada ciclo, los recintos compartidos y los electivos de 3° y 4° medio.
+
+De los resultados se desprenden cuatro conclusiones principales:
+\begin{enumerate}
+\item Un horario sin choques se obtiene de inmediato: el recocido simulado lo logra en 0,22 segundos y CP-SAT con 16 hilos en 0,40 segundos, frente a semanas de trabajo manual, y se eliminan los 33 desajustes presentes en la documentación 2026.
+\item El modelo exacto es superior en calidad: CP-SAT en paralelo llega a una sola ventana en todo el colegio y demuestra en 127 segundos que es el óptimo con franjas fijas; ALNS y GA quedan en 16 y 19 ventanas a los 300 segundos, y el horario oficial tiene 120.
+\item La calidad debe estar en el objetivo: los horarios que solo buscan ser factibles promedian 128 ventanas.
+\item La herramienta puede usarse en la práctica: el prototipo reúne consulta, auditoría, edición con aviso de factibilidad y exportación a Excel, PDF y Word, con software gratuito.
+\end{enumerate}
+
+El proyecto tiene tres limitaciones: la asignación de docentes a cursos es un dato y no se optimiza; la auditoría del horario 2026 depende de cruzar la planilla oficial con la distribución docente; y la propuesta 2027 debe actualizarse con la dotación definitiva de ese año.
+
+Se formulan las siguientes recomendaciones:
+\begin{enumerate}
+\item Generar el horario 2027 con CP-SAT en varios hilos, franjas fijas y minimización de ventanas, y usar SA o GA para pruebas rápidas.
+\item Validar con la UTP los ocho supuestos de datos del Anexo~C y cargar en el prototipo la planta docente 2027.
+\item Usar el modo elástico del prototipo durante el año para evaluar licencias, reemplazos y cambios de asignación.
+\item Extender el modelo a preferencias horarias de los docentes, equilibrio de la carga diaria y asignación conjunta de profesores y cursos.
+\end{enumerate}
+
+% =============================================================================
+% REFERENCIAS
+% =============================================================================
+\clearpage
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+{\singlespacing\small
+\begin{list}{}{%
+  \setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}%
+  \setlength{\itemsep}{6pt}%
+  \setlength{\parsep}{0pt}%
+}
+\item Andrade, P., Steiner, M., Góes, A. (2019): Optimization in timetabling in schools using a mathematical model, local search and Iterated Local Search procedures. \textit{Gestão \& Produção}, 26(4), e3421.
+\item Ceschia, S., Di Gaspero, L., Schaerf, A. (2023): Educational timetabling: Problems, benchmarks, and state-of-the-art results. \textit{European Journal of Operational Research}, 308(1), 1-18.
+\item Chase, R. y Jacobs, R.: \textit{Administración de Operaciones: Producción y Cadena de Suministros}. McGraw-Hill, 13ª Ed., 2014.
+\item Colegio Carmela Romero de Espinosa, Madres Dominicas (2026): Sitio web institucional. \url{https://www.mmddconcepcion.cl/sitio/}
+\item Dorneles, A., Araújo, O., Buriol, L. (2014): A fix-and-optimize heuristic for the high school timetabling problem. \textit{Computers \& Operations Research}, 52(A), 29-38.
+\item Glover, F. (1989): Tabu search, Part I. \textit{ORSA Journal on Computing}, 1(3), 190-206.
+\item Gurobi Optimization (2025): \textit{Gurobi Optimizer Reference Manual}, versión 13. \url{https://www.gurobi.com}
+\item Holland, J.: \textit{Adaptation in Natural and Artificial Systems}. University of Michigan Press, 1975.
+\item Kirkpatrick, S., Gelatt, C., Vecchi, M. (1983): Optimization by simulated annealing. \textit{Science}, 220(4598), 671-680.
+\item Kristiansen, S., Sørensen, M., Stidsen, T. (2015): Integer programming for the generalized high school timetabling problem. \textit{Journal of Scheduling}, 18, 377-392.
+\item Lourenço, H., Martin, O., Stützle, T. (2003): Iterated local search. En Glover, F. y Kochenberger, G. (eds.): \textit{Handbook of Metaheuristics}. Kluwer Academic Publishers, 320-353.
+\item Misevicius, A. (2005): A tabu search algorithm for the quadratic assignment problem. \textit{Computational Optimization and Applications}, 30(1), 95-111.
+\item Mladenovi\'c, N., Hansen, P. (1997): Variable neighborhood search. \textit{Computers \& Operations Research}, 24(11), 1097-1100.
+\item Perron, L., Didier, F. (2024): CP-SAT, Google OR-Tools, versión 9.15. \url{https://developers.google.com/optimization}
+\item Pillay, N. (2014): A survey of school timetabling research. \textit{Annals of Operations Research}, 218(1), 261-293.
+\item Ropke, S., Pisinger, D. (2006): An adaptive large neighborhood search heuristic for the pickup and delivery problem with time windows. \textit{Transportation Science}, 40(4), 455-472.
+\item Saviniec, L., Santos, M., Costa, A., dos Santos, L. (2020): Pattern-based models and a cooperative parallel metaheuristic for high school timetabling problems. \textit{European Journal of Operational Research}, 280(3), 1064-1081.
+\item Sørensen, M., Stidsen, T. (2013): Comparing solution approaches for a complete model of high school timetabling. DTU Management Engineering, Report 5.2013, Technical University of Denmark.
+\end{list}
+}
+
+% =============================================================================
+% ANEXOS
+% =============================================================================
+\appendix
+\titleformat{\section}{\normalfont\fontsize{14}{17}\selectfont\bfseries}{Anexo \thesection}{1em}{}
+
+% -----------------------------------------------------------------------------
+% ANEXO A
+% -----------------------------------------------------------------------------
+\clearpage
+\section{Pseudocódigos de las Metaheurísticas ILS, VNS, ALNS y GA}
+
+Este anexo complementa los Algoritmos~\ref{alg:generar} a~\ref{alg:its} del Capítulo~3 con los pseudocódigos de las otras cuatro metaheurísticas (carpeta \arch{metaheuristicas} del paquete \arch{notebooks/horarios}). Todas parten de la solución inicial de la construcción voraz (Algoritmo~\ref{alg:voraz}) y usan los operadores comunes del Anexo~B.
+
+\begin{algorithm}[H]
+\caption{$\textsc{ILS}(x_0, k, L)$: búsqueda local iterada}
+\label{alg:ils}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $x_0$: solución inicial; $k$: intercambios al azar por perturbación; $L$: máximo de movimientos laterales seguidos en el descenso.
+\Ensure Mejor horario encontrado $x^*$.
+\Procedure{Descenso}{} \Comment{descenso de mayor pendiente sobre $N(x)$}
+  \State $l \gets 0$
+  \While{$\neg\,\textsc{Parar}$}
+    \State $(\mu, \Delta) \gets \textsc{MejorMovimiento}(N(x), \text{nulo})$ \Comment{Algoritmo~\ref{alg:operadores}}
+    \If{$\mu = \text{nulo} \vee \Delta > 0 \vee (\Delta = 0 \wedge l \ge L)$}
+      \State \Return \Comment{óptimo local}
+    \EndIf
+    \If{$\Delta = 0$}
+      \State $l \gets l + 1$ \Comment{movimiento lateral en una meseta}
+    \Else
+      \State $l \gets 0$
+    \EndIf
+    \State $\textsc{Mover}(\mu)$;\; $q \gets q + 1$;\; $\textsc{ActualizarMejor}$
+  \EndWhile
+\EndProcedure
+\State $x \gets x_0$;\; $x^* \gets x$;\; $q \gets 0$;\; $\textsc{Descenso}$;\; $\bar{x} \gets x$
+\While{$\neg\,\textsc{Parar}$}
+  \State $\textsc{Perturbar}(k)$;\; $\textsc{ActualizarMejor}$;\; $\textsc{Descenso}$
+  \If{$f(x) \le f(\bar{x})$}
+    \State $\bar{x} \gets x$ \Comment{aceptación: mejor o igual}
+  \Else
+    \State $x \gets \bar{x}$ \Comment{vuelve a la solución actual}
+  \EndIf
+\EndWhile
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\begin{algorithm}[H]
+\caption{$\textsc{VNS}(x_0, k_{\maxop}, r, L)$: búsqueda de vecindario variable}
+\label{alg:vns}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $x_0$: solución inicial; $k_{\maxop}$: número de vecindarios de agitación; $r$: intercambios por nivel ($N_k$ aplica $k \cdot r$ intercambios); $L$: laterales del descenso.
+\Ensure Mejor horario encontrado $x^*$.
+\State $x \gets x_0$;\; $x^* \gets x$;\; $q \gets 0$;\; $\textsc{Descenso}$;\; $\bar{x} \gets x$;\; $k \gets 1$ \Comment{\textsc{Descenso} del Algoritmo~\ref{alg:ils}}
+\While{$\neg\,\textsc{Parar}$}
+  \State $\textsc{Perturbar}(k \cdot r)$;\; $\textsc{ActualizarMejor}$ \Comment{agitación en $N_k$}
+  \State $\textsc{Descenso}$
+  \If{$f(x) < f(\bar{x})$}
+    \State $\bar{x} \gets x$;\; $k \gets 1$ \Comment{mejora: vuelve al vecindario más chico}
+  \Else
+    \If{$f(x) = f(\bar{x})$}
+      \State $\bar{x} \gets x$ \Comment{empate: recorre la meseta}
+    \Else
+      \State $x \gets \bar{x}$ \Comment{rechaza y restaura}
+    \EndIf
+    \If{$k < k_{\maxop}$}
+      \State $k \gets k + 1$ \Comment{agita con más fuerza}
+    \Else
+      \State $k \gets 1$
+    \EndIf
+  \EndIf
+\EndWhile
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\begin{algorithm}[H]
+\caption{$\textsc{ALNS}(x_0, n_c, n_s, \varsigma, \gamma, T_0, \alpha, T_f, \rho)$: búsqueda adaptativa en vecindarios grandes}
+\label{alg:alns}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $x_0$: solución inicial; operadores de destrucción $\mathcal{D} = \{\text{aleatoria}, \text{conflictos}, \text{docente}\}$ y de reparación $\mathcal{R} = \{\text{voraz}, \text{regret}\}$; $n_c$: cursos destruidos; $n_s$: sesiones por curso; $\varsigma$: largo del segmento; $\gamma$: factor de reacción; $T_0, \alpha, T_f, \rho$: parámetros de temperatura.
+\Ensure Mejor horario encontrado $x^*$.
+\State $x \gets x_0$;\; $x^* \gets x$;\; $\theta \gets \rho T_0$;\; $q \gets 0$
+\State $\omega_o \gets 1$;\; $\pi_o \gets 0$;\; $n_o \gets 0,\; \forall o \in \mathcal{D} \cup \mathcal{R}$ \Comment{pesos, puntajes y usos}
+\While{$\neg\,\textsc{Parar}$}
+  \State elegir $o_D \in \mathcal{D}$ y $o_R \in \mathcal{R}$ por ruleta proporcional a $\omega_o$
+  \State $S \gets o_D(x, n_c, n_s)$; retirar cada $\sigma \in S$ de sus celdas \Comment{destrucción parcial}
+  \State $x' \gets o_R(x, S)$ \Comment{repara franjas, luego dobles y simples}
+  \State $q \gets q + 1$;\; $n_{o_D} \gets n_{o_D} + 1$;\; $n_{o_R} \gets n_{o_R} + 1$;\; $\Delta \gets f(x') - f(x)$
+  \If{$x'$ completa $\wedge\; (\Delta \le 0 \vee \xi < e^{-\Delta/\theta})$ con $\xi \sim U(0,1)$}
+    \If{$f(x') < f(x^*)$}
+      \State $\psi \gets 33$;\; $x^* \gets x'$ \Comment{nueva mejor solución}
+    \ElsIf{$\Delta < 0$}
+      \State $\psi \gets 9$ \Comment{mejora la solución actual}
+    \Else
+      \State $\psi \gets 13$ \Comment{aceptada sin mejorar}
+    \EndIf
+    \State $x \gets x'$
+  \Else
+    \State $\psi \gets 0$ \Comment{rechazada: restaura $S$}
+  \EndIf
+  \State $\pi_{o_D} \gets \pi_{o_D} + \psi$;\; $\pi_{o_R} \gets \pi_{o_R} + \psi$;\; $\theta \gets \maxop\{\alpha\,\theta, \rho T_f\}$
+  \If{$q \modop \varsigma = 0$} \Comment{actualización adaptativa}
+    \ForAll{$o \in \mathcal{D} \cup \mathcal{R}$ con $n_o > 0$}
+      \State $\omega_o \gets \maxop\{0{,}05,\; (1 - \gamma)\,\omega_o + \gamma\,\pi_o/n_o\}$;\; $\pi_o \gets 0$;\; $n_o \gets 0$
+    \EndFor
+  \EndIf
+\EndWhile
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\begin{algorithm}[H]
+\caption{$\textsc{GA}(x_0, N_P, N_T, p_c, p_m, k_m, m_L)$: algoritmo genético de estado estacionario}
+\label{alg:ga}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require $x_0$: solución inicial; $N_P$: tamaño de la población; $N_T$: tamaño del torneo; $p_c, p_m$: probabilidades de cruce y mutación; $k_m$: intensidad de mutación; $m_L$: intentos de mejora local por hijo.
+\Ensure Mejor horario encontrado $x^*$.
+\State $P \gets \{x_0\}$;\; $x^* \gets x_0$;\; $q \gets 0$
+\While{$|P| < N_P \wedge \neg\,\textsc{Parar}$}
+  \State $P \gets P \cup \{\textsc{ConstrucciónVoraz}\}$ \Comment{diversidad inicial}
+\EndWhile
+\While{$\neg\,\textsc{Parar}$}
+  \State $p_1, p_2 \gets$ ganadores de dos torneos de $N_T$ individuos de $P$
+  \If{$p_1 \ne p_2 \wedge \xi < p_c$ con $\xi \sim U(0,1)$} \Comment{cruce uniforme por curso}
+    \ForAll{gen $g$ (un curso, o el par A y B si la franja es móvil)}
+      \State el hijo $h$ hereda el gen $g$ de $p_1$ o de $p_2$, con probabilidad $1/2$
+    \EndFor
+  \Else
+    \State $h \gets p_1$
+  \EndIf
+  \If{$\xi' < p_m$ con $\xi' \sim U(0,1)$} \Comment{mutación}
+    \For{$j \gets 1$ \textbf{to} $k_m$}
+      \State aplicar en $h$ un intercambio al azar de $N(h)$
+    \EndFor
+  \EndIf
+  \For{$j \gets 1$ \textbf{to} $m_L$} \Comment{mejora local}
+    \State $(c, \pi) \gets$ intercambio al azar de $N(h)$;\; $\Delta \gets \textsc{Mover}(c, \pi)$
+    \If{$\Delta > 0$}
+      \State $\textsc{Mover}(c, \pi^{-1})$ \Comment{descarta lo que empeora}
+    \EndIf
+  \EndFor
+  \State $q \gets q + 1$;\; $\textsc{ActualizarMejor}$
+  \State $w \gets \argmax_{y \in P} f(y)$ \Comment{peor individuo}
+  \If{$f(h) \le f(w) \wedge h \notin P$}
+    \State $P \gets (P \setminus \{w\}) \cup \{h\}$ \Comment{reemplazo sin duplicados}
+  \EndIf
+\EndWhile
+\State \Return $x^*$
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+% ANEXO B
+% -----------------------------------------------------------------------------
+\clearpage
+\section{Pseudocódigos de Preparación, Vecindario y Evaluación Incremental}
+
+Este anexo detalla las funciones compartidas por todos los métodos (\arch{modelo.py} y \arch{vecindario.py}). Cada clave $k$ guarda el conjunto de sesiones registradas $\occ(k)$; $\mathcal{M}$ agrupa las claves con violaciones duras y $\mathcal{B}$ las claves de docentes con ventanas. $\kappa_\sigma$ identifica al grupo que atiende la sesión $\sigma$ (un curso, o el nivel completo en una franja compartida por A y B), y $\phi(a)$ indica la asignatura a la que pertenece $a$.
+
+\begin{algorithm}[H]
+\caption{$\textsc{Preparar}(C, \beta, M)$}
+\label{alg:preparar}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require Cursos $C$, jornadas $\beta_{cd}$, mallas $M_c$ de tuplas $(a, h, T, e)$ y franjas oficiales de electivos de 3° y 4° medio.
+\Ensure Sesiones $\Sigma$, celdas movibles $X_c$, pares disponibles $P_c$ y registro inicial de los electivos fijos.
+\State $\Sigma \gets \emptyset$;\; $\occ(\cdot) \gets \emptyset$;\; $\mathcal{M} \gets \emptyset$;\; $\mathcal{B} \gets \emptyset$;\; $E_c \gets \emptyset,\; \forall c \in C$
+\ForAll{nivel $n \in \{\text{3° medio}, \text{4° medio}\}$ y franja $j \in \{1, 2, 3\}$}
+  \State $T' \gets$ unión de los docentes de los grupos de la franja $j$
+  \ForAll{periodo doble $(d, b)$ de la franja $j$}
+    \State crear la sesión fija $\sigma$ con $T_\sigma = T'$, $\lambda_\sigma = 2$ y $\kappa_\sigma = \text{electivos de } n$
+    \State $\pos(\sigma) \gets ((d,b), (d, b+1))$;\; $\Sigma \gets \Sigma \cup \{\sigma\}$
+    \State $E_{n\text{A}} \gets E_{n\text{A}} \cup \pos(\sigma)$;\; $E_{n\text{B}} \gets E_{n\text{B}} \cup \pos(\sigma)$
+  \EndFor
+\EndFor
+\ForAll{$c \in C$}
+  \State $X_c \gets \{(d,b) : d \in D,\; 1 \le b \le \beta_{cd}\} \setminus E_c$;\; $Y_c(s) \gets \text{nulo},\; \forall s \in X_c$
+  \State $P_c \gets \{((d,b), (d,b+1)) : (b,b+1) \in \Pi,\; (d,b) \in X_c,\; (d,b+1) \in X_c\}$
+\EndFor
+\ForAll{$c \in C$ y $(a, h, T, e) \in M_c$ con $a$ no electivo}
+  \State agregar a $\Sigma$ $\lfloor h/2 \rfloor$ sesiones dobles ($\lambda = 2$) y $(h \modop 2)$ simples ($\lambda = 1$)
+\EndFor
+\ForAll{sesión fija $\sigma \in \Sigma$}
+  \State $\textsc{Registrar}(\sigma, \pos(\sigma), +1)$ \Comment{Algoritmo~\ref{alg:incrementales}}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\begin{algorithm}[H]
+\caption{Operadores comunes de vecindario, selección, perturbación y parada}
+\label{alg:operadores}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require Estado actual $(\pos, Y, \occ, \mathcal{M}, \mathcal{B})$, mejor solución $x^*$, pasos $q$ y tiempo $t$.
+\Ensure Vecindario $N(x)$, mejor vecino, perturbación y criterio de parada.
+\Function{Vecindario}{}
+  \State $\mathcal{K} \gets \mathcal{M}$ si $\mathcal{M} \ne \emptyset$; si no, $\mathcal{K} \gets \mathcal{B}$ \Comment{primero las violaciones duras}
+  \State $\Sigma_C \gets \{\sigma \in \occ(k) : k \in \mathcal{K},\; \sigma \text{ movible}\}$
+  \State \Return $\{(c_\sigma, \pi) : \sigma \in \Sigma_C,\; \pi \in \textsc{Vecinos}(\sigma)\}$ sin duplicados \Comment{Algoritmo~\ref{alg:vecinos}}
+\EndFunction
+\Function{MejorMovimiento}{$N, \mathit{Adm}$}
+  \State $\mu \gets \text{nulo}$;\; $\Delta^* \gets \infty$;\; $e \gets 0$
+  \ForAll{$(c, \pi) \in N$}
+    \State $\Delta \gets \textsc{Mover}(c, \pi)$;\; $\textsc{Mover}(c, \pi^{-1})$ \Comment{evalúa y revierte}
+    \If{$\mathit{Adm}$ definido $\wedge\; \neg\,\mathit{Adm}(c, \pi, \Delta)$}
+      \State \textbf{continue}
+    \EndIf
+    \If{$\Delta < \Delta^*$}
+      \State $(\mu, \Delta^*) \gets ((c, \pi), \Delta)$;\; $e \gets 1$
+    \ElsIf{$\Delta = \Delta^*$}
+      \State $e \gets e + 1$; con probabilidad $1/e$: $\mu \gets (c, \pi)$ \Comment{desempate al azar}
+    \EndIf
+  \EndFor
+  \State \Return $(\mu, \Delta^*)$
+\EndFunction
+\Procedure{Perturbar}{$k$}
+  \For{$i \gets 1$ \textbf{to} $k$}
+    \State elegir al azar un curso $c'$, una sesión movible $\sigma'$ de $c'$ y $\pi' \in \textsc{Vecinos}(\sigma')$
+    \State $\textsc{Mover}(c', \pi')$
+  \EndFor
+\EndProcedure
+\Function{Parar}{}
+  \State \Return $f(x) = 0 \vee t \ge T \vee q \ge K$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{$\textsc{Vecinos}(\sigma)$: intercambios válidos dentro del curso}
+\label{alg:vecinos}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require Sesión movible $\sigma$ del curso $c = c_\sigma$.
+\Ensure Conjunto $N$ de permutaciones $\pi$ de celdas de $X_c$ que conservan la jornada y los bloques dobles.
+\State $N \gets \emptyset$;\; $s_1 \gets$ primera celda de $\pos(\sigma)$
+\If{existe un par $p_1 \in P_c$ con $s_1 \in p_1$}
+  \ForAll{$p_2 \in P_c \setminus \{p_1\}$}
+    \State $N \gets N \cup \{p_1 \leftrightarrow p_2\}$ \Comment{intercambio de pares completos}
+  \EndFor
+\EndIf
+\If{$\lambda_\sigma = 1$}
+  \ForAll{$s_2 \in X_c \setminus \{s_1\}$ con $Y_c(s_2) = \text{nulo} \vee \lambda_{Y_c(s_2)} = 1$}
+    \State $N \gets N \cup \{s_1 \leftrightarrow s_2\}$ \Comment{intercambio entre sesiones simples}
+  \EndFor
+\EndIf
+\State \Return $N$
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\begin{algorithm}[H]
+\caption{Claves de restricción y cálculo incremental del costo}
+\label{alg:claves}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require Sesión $\sigma$ en las celdas $S$ de un día $d$, o clave $k$ con su ocupación $\occ(k)$ y máscara binaria $m_k$.
+\Ensure Claves afectadas por $\sigma$ y tupla (costo, violaciones duras, ventanas) de cada clave.
+\Function{Claves}{$\sigma, S$}
+  \State $Q \gets \{\mathsf{D}(t, s) : s \in S,\; t \in T_\sigma\}$ \Comment{disponibilidad docente}
+  \If{$e_\sigma = \text{Gimnasio}$}
+    \State $Q \gets Q \cup \{\mathsf{G}(s) : s \in S\}$
+  \EndIf
+  \If{$e_\sigma$ es una sala de capacidad limitada $r$}
+    \State $Q \gets Q \cup \{\mathsf{R}(r, s) : s \in S\}$
+  \EndIf
+  \If{$\sigma$ es movible}
+    \State $Q \gets Q \cup \{\mathsf{F}(c_\sigma, d, \phi(a_\sigma))\}$ \Comment{una sesión diaria por asignatura}
+  \EndIf
+  \If{$w_V > 0$}
+    \State $Q \gets Q \cup \{\mathsf{V}(t, d) : t \in T_\sigma\}$ \Comment{ventanas del docente en el día $d$}
+  \EndIf
+  \State \Return $Q$
+\EndFunction
+\Function{CostoClave}{$k$}
+  \State $O \gets \occ(k)$
+  \If{$k = \mathsf{D}(t, s)$}
+    \State $n \gets \maxop\{0, |\{\kappa_\sigma : \sigma \in O\}| - 1\}$;\; \Return $(Wn, n, 0)$
+  \ElsIf{$k = \mathsf{F}(c, d, \phi)$ o $k = \mathsf{R}(r, s)$}
+    \State $n \gets \maxop\{0, |O| - 1\}$;\; \Return $(Wn, n, 0)$
+  \ElsIf{$k = \mathsf{G}(s)$}
+    \State $n \gets \maxop\{0, n_B(s) - 1\} + \maxop\{0, n_A(s) - 1\}$;\; \Return $(Wn, n, 0)$
+  \Else \Comment{$k = \mathsf{V}(t, d)$, con la máscara $m_k$ de bloques ocupados}
+    \State $v \gets (\text{bit\_alto}(m_k) - \text{bit\_bajo}(m_k) + 1) - \text{popcount}(m_k)$;\; \Return $(w_V v, 0, v)$
+  \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+\begin{algorithm}[H]
+\caption{Operaciones incrementales $\textsc{Registrar}$ y $\textsc{Mover}$}
+\label{alg:incrementales}
+\singlespacing\sffamily\footnotesize
+\begin{algorithmic}[1]
+\Require Estado incremental actual $(\pos, Y, \occ, H, V, \mathcal{M}, \mathcal{B})$.
+\Ensure Estado actualizado y variación exacta $\Delta$ de $f(x)$.
+\Function{Registrar}{$\sigma, S, \pm 1$}
+  \State $\Delta H \gets 0$;\; $\Delta V \gets 0$
+  \ForAll{$k \in \textsc{Claves}(\sigma, S)$}
+    \State $(\cdot, d_0, v_0) \gets \textsc{CostoClave}(k)$
+    \State agregar ($+1$) o quitar ($-1$) $\sigma$ de $\occ(k)$ y, si $k = \mathsf{V}$, de la máscara $m_k$
+    \State $(\cdot, d_1, v_1) \gets \textsc{CostoClave}(k)$;\; $\Delta H \gets \Delta H + (d_1 - d_0)$;\; $\Delta V \gets \Delta V + (v_1 - v_0)$
+    \State actualizar la pertenencia de $k$ a $\mathcal{M}$ (si $d_1 > 0$) y a $\mathcal{B}$ (si $v_1 > 0$)
+  \EndFor
+  \State $H(x) \gets H(x) + \Delta H$;\; $V(x) \gets V(x) + \Delta V$
+  \State \Return $W\,\Delta H + w_V\,\Delta V$ \Comment{en la fase 1 se omite $w_V\,\Delta V$}
+\EndFunction
+\Function{Mover}{$c, \pi$}
+  \State $A(\pi) \gets \{Y_c(s) : s \in \dom(\pi),\; Y_c(s) \ne \text{nulo}\}$;\; $f_0 \gets f(x)$
+  \ForAll{$\sigma \in A(\pi)$}
+    \State $\textsc{Registrar}(\sigma, \pos(\sigma), -1)$
+  \EndFor
+  \State permutar a la vez $Y_c(\pi(s)) \gets Y_c(s)$ para todo $s \in \dom(\pi)$
+  \ForAll{$\sigma \in A(\pi)$}
+    \State $\pos(\sigma) \gets \pi(\pos(\sigma))$;\; $\textsc{Registrar}(\sigma, \pos(\sigma), +1)$
+  \EndFor
+  \State \Return $f(x) - f_0$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+% ANEXO C
+% -----------------------------------------------------------------------------
+\clearpage
+\section{Datos 2026, Tamaño del Modelo, Parámetros y Ficha del Experimento}
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+N.° & Inconsistencia en los registros 2026 & Supuesto adoptado \\
+\midrule
+1 & Matemática 4 aparece dos veces en 7°A y 7° básico B queda sin docente. & La segunda fila corresponde a 7° básico B. \\
+2 & Biología aparece dos veces en 1°A y 1° medio B queda sin docente. & La segunda fila corresponde a 1° medio B. \\
+3 & La jefatura de 4°A aparece dos veces (Lenguaje 3 e Inglés 2) y 4°B no tiene profesor jefe. & 4°A queda con Lenguaje 3 y 4°B con Inglés 2. \\
+4 & Lenguaje 4 aparece en Lectura y Escritura sección 2, ya dictada por Lenguaje 1. & Corresponde a la sección 3. \\
+5 & El registro ``ACLE 2 h'' no indica docente. & Se asigna a Matemática 2 (total de 39 h). \\
+6 & La hoja de 8°B no marca en amarillo las horas de English skills. & Se modelan con co-docencia, según la distribución oficial. \\
+7 & Las horas de intervención y ACLE no tienen bloque asignado. & Se informan en la carga total, pero no ocupan la grilla. \\
+8 & Prekínder y Kínder tienen una jornada independiente. & Quedan fuera del alcance desde noviembre de 2026. \\
+\bottomrule
+\end{tabularx}
+\caption{Supuestos Adoptados sobre la Base de Datos 2026}
+\label{tab:supuestos}
+\fuente{Elaboración propia.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Nivel & Franja y clases dobles & Electivos dictados en paralelo (docente, sala) \\
+\midrule
+3° medio & F1: Lu 3-4, Ma 7-8, Ju 5-6 & Comprensión Histórica (Historia 3, 3°A); Lectura S.1 (Lenguaje 1, 3°B); Química S.1 (Química, Electivo 2); Economía S.1 (Historia 1, Electivo 3). \\
+ & F2: Lu 7-8, Mi 1-2, Ju 3-4 & Probabilidades (Matemática 1, 3°A); Lectura S.2 (Lenguaje 1, 3°B); Química S.2 (Química, Electivo 2); Economía S.2 (Historia 1, Electivo 3). \\
+ & F3: Ma 5-6, Mi 3-4, Ju 7-8 & Biología Celular (Biología, 3°A); Lectura S.3 (Lenguaje 4, 3°B); Química S.3 (Química, Electivo 2); Economía S.3 (Historia 2, Electivo 3). \\
+\midrule
+4° medio & F1: Ma 1-2, Mi 7-8, Vi 1-2 & Diseño y Arquitectura 4A y 4B (Artes y Tecnología 1 y 2, 4°A y 4°B); Límites S.1 (Matemática 3, Electivo 2); Argumentación S.1 (Lenguaje 1, Tecnología); Geografía S.1 (Historia 3, Electivo 3). \\
+ & F2: Ma 3-4, Mi 5-6, Vi 3-4 & Biología de los Ecosistemas 4A y 4B (Biología y C. Naturales, 4°A y Electivo 3); Límites S.2 (Matemática 1, Electivo 2); Argumentación S.2 (Lenguaje 1, Tecnología); Geografía S.2 (Historia 3, 4°B). \\
+ & F3: Lu 1-2, Ju 1-2, Vi 5-6 & Ciencias para la Salud (C. Naturales, 4°B); Límites S.3 (Matemática 1, Electivo 2); Argumentación S.3 (Lenguaje 2, 4°A); Geografía S.3 (Historia 3, Electivo 3). \\
+\bottomrule
+\end{tabularx}
+\caption{Composición de las Seis Franjas de Electivos de 3° y 4° Medio}
+\label{tab:franjas_detalle}
+\fuente{Elaboración propia.}
+\end{table}
+
+\clearpage
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Franjas fijas} & \multicolumn{2}{c}{Franjas móviles} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Elemento del modelo & $w_V = 0$ & $w_V > 0$ & $w_V = 0$ & $w_V > 0$ \\
+\midrule
+Variables de asignación ($y$ y $z$) & 6.920 & 6.920 & 7.658 & 7.658 \\
+Variables de ventanas ($a$, $e$ y $v$) & -- & 4.106 & -- & 4.136 \\
+Restricciones obligatorias (\ref{eq:carga}) a (\ref{eq:gimnasio}) & 3.384 & 3.384 & 3.508 & 3.508 \\
+Restricciones de ventanas (\ref{eq:inicio}) a (\ref{eq:ventana}) & -- & 6.720 & -- & 6.770 \\
+Total de variables & 6.920 & 11.026 & 7.658 & 11.794 \\
+Total de restricciones & 3.384 & 10.104 & 3.508 & 10.278 \\
+\bottomrule
+\end{tabular}
+\caption{Tamaño del Modelo Matemático con la Instancia 2026 (Número de Variables y Restricciones)}
+\label{tab:tamano}
+\fuente{Elaboración propia.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Método & Parámetros elegidos y motivo \\
+\midrule
+ILS & $k = 15$ intercambios por perturbación y $L = 10$ movimientos laterales seguidos (con $L = 0$ tarda unos 15~s y con $k = 4$ se estanca). \\
+ITS & $k = 15$; permanencia tabú $\tau \in \{10, \dots, 20\}$; $L_T = 150$ pasos sin mejora por búsqueda tabú. \\
+SA & $T_0 = 1000$, $T_f = 150$, $\alpha = 0{,}97$ y $m = 300$ propuestas por temperatura, con recalentamiento ($T_0 = 1000$ supera a $T_0 = 1500$ en tiempo típico y peor caso). \\
+VNS & $k_{\maxop} = 10$ y $r = 2$ intercambios por nivel ($N_k = 2k$), con $L = 10$ laterales (menor peor caso que la configuración $(8, 3)$). \\
+ALNS & $n_c = 2$ cursos y $n_s = 8$ sesiones; segmento $\varsigma = 100$; reacción $\gamma = 0{,}1$; $T_0 = 1000$, $\alpha = 0{,}999$, $T_f = 10$; puntajes 33, 9 y 13. \\
+GA & Población $N_P = 15$, torneo $N_T = 3$, $p_c = p_m = 0{,}9$, $k_m = 2$ y $m_L = 100$ intentos de mejora local por hijo (sin mejora local solo resuelve 2 de 5 semillas). \\
+\bottomrule
+\end{tabularx}
+\caption{Parámetros Calibrados de las Seis Metaheurísticas}
+\label{tab:parametros}
+\fuente{Elaboración propia.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\singlespacing
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Elemento & Detalle \\
+\midrule
+Instancia & Datos oficiales 2026: 24 cursos, 37 docentes, 930 bloques, 6 franjas de electivos, 2 gimnasios y la sala de English skills. \\
+Ejecuciones & 312 en total (28 y 29 de noviembre de 2026): 240 de metaheurísticas con 30~s (6 métodos, 4 escenarios y 10 semillas), 36 de metaheurísticas con 300~s (6 métodos en E2 y E4 con 3 semillas) y 36 de CP-SAT (con 1 y 16 hilos). \\
+Equipo y software & CPU: AMD Ryzen 7 7700 (8 núcleos, 16 hilos); GPU: NVIDIA GeForce RTX 5060; RAM: 32~GB DDR5; Windows 11, Python 3.12 y OR-Tools 9.15. Metaheurísticas y CP-SAT con 1 hilo ejecutados en procesos paralelos en CPU; CP-SAT con 16 hilos en ejecución dedicada (sin uso de GPU). \\
+Horarios guardados & 8 libros Excel y 8 horarios seleccionables en el prototipo (E1 a E4: CP-SAT con 16 hilos frente a la mejor metaheurística; SA en E1 y E3, ALNS con 12 ventanas en E2 y GA con 16 ventanas en E4). \\
+\bottomrule
+\end{tabularx}
+\caption{Ficha Técnica del Experimento Computacional}
+\label{tab:ficha}
+\fuente{Elaboración propia.}
+\end{table}
+
+% -----------------------------------------------------------------------------
+% ANEXO D
+% -----------------------------------------------------------------------------
+\clearpage
+\section{Vistas Complementarias del Prototipo}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{imagenes/p41_img1.jpeg}\hfill
+\includegraphics[width=0.49\textwidth]{imagenes/p41_img2.jpeg}
+\caption{Vistas Docentes (Izquierda) y Por Bloque (Derecha) del Prototipo para la Propuesta Óptima 2027}
+\label{fig:proto_docentes}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{imagenes/p41_img3.jpeg}\hfill
+\includegraphics[width=0.49\textwidth]{imagenes/p41_img4.jpeg}
+\caption{Edición de Electivos (Izquierda) y Resultado de una Ejecución en el Módulo Resolver (Derecha)}
+\label{fig:proto_edicion}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{imagenes/p42_img1.jpeg}
+\caption{Modo Desarrollador del Prototipo: Elección del Método, Parámetros y Minimización de Ventanas}
+\label{fig:proto_dev}
+\fuente{Elaboración propia.}
+\end{figure}
+
+\end{document}

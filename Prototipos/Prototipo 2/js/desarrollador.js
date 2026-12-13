@@ -80,6 +80,7 @@
     deshacer: '<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
     izq: '<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
     der: '<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    persona: '<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
   };
 
   // ===========================================================================
@@ -886,6 +887,8 @@
   // ===========================================================================
   const UI = {
     curso: estado.curso,     // curso abierto en Asignación
+    sel: null,               // asignatura abierta en su panel: { curso, i, s } o { curso, jefe: true }
+    otrosDeptos: false,      // el panel muestra también docentes de otros departamentos
     quitando: null,          // docente cuyo retiro se está confirmando
     reemplazo: null,         // quién se queda con sus clases
     nuevoDepto: null,        // departamento del docente que se va a agregar
@@ -1451,66 +1454,223 @@
   // ===========================================================================
   // 7. ASIGNACIÓN POR CURSO
   // ===========================================================================
+  // Lista de asignaturas del curso a la izquierda; a la derecha, el panel de la elegida: quién la
+  // dicta, su carga y los reemplazos posibles con cómo quedaría cada uno. La "capacidad" de un
+  // docente son los bloques de la semana en que alguno de sus cursos tiene clase: no puede dictar
+  // más que eso (es la misma revisión rápida que hace servidor.py antes del solver).
+  const MARGEN_JUSTO = 4;   // a cuántos bloques de su capacidad una carga se marca "queda justo"
+  const TEXTO_CARGA = { ok: 'Cabe bien', justo: 'Queda justo', mal: 'No cabe' };
+  const estadoCarga = (h, cap) => (h > cap ? 'mal' : h >= cap - MARGEN_JUSTO ? 'justo' : 'ok');
+
+  // Cursos de un docente: donde dicta alguna asignatura y, si tiene electivos, los de ese nivel
+  function cursosDelDocente(nombre) {
+    const ids = new Set();
+    CURSOS.forEach(c => { if (INST.malla[c.id].some(f => f.docentes.includes(nombre))) ids.add(c.id); });
+    NIVELES.forEach(nivel => {
+      if (INST.franjas[nivel].some(f => f.grupos.some(g => g.docente === nombre))) {
+        CURSOS.filter(c => c.nivel === nivel).forEach(c => ids.add(c.id));
+      }
+    });
+    return ids;
+  }
+  function capacidad(nombre, cursoExtra = null) {
+    const ids = cursosDelDocente(nombre);
+    if (cursoExtra) ids.add(cursoExtra);
+    const celdas = new Set();
+    ids.forEach(id => cursoPorId.get(id).jornada.forEach((j, d) => { for (let b = 1; b <= j; b++) celdas.add(`${d}|${b}`); }));
+    return celdas.size;
+  }
+  function clasesDe(nombre) {
+    const lista = [];
+    CURSOS.forEach(c => {
+      const h = INST.malla[c.id].filter(f => f.docentes.includes(nombre)).reduce((s, f) => s + f.horas, 0);
+      if (h) lista.push({ curso: c.id, texto: c.nombre, h });
+    });
+    NIVELES.forEach(nivel => {
+      const k = INST.franjas[nivel].filter(f => f.grupos.some(g => g.docente === nombre)).length;
+      if (k) lista.push({ curso: null, texto: `Electivos ${nombreNivel(nivel)}`, h: 6 * k });
+    });
+    return lista;
+  }
+  function resumenClases(nombre) {
+    const lista = clasesDe(nombre);
+    const cursos = lista.filter(x => x.curso).length;
+    return [cursos ? `${cursos} curso${cursos > 1 ? 's' : ''}` : '', lista.length > cursos ? 'electivos' : '']
+      .filter(Boolean).join(' y ') || 'Sin clases asignadas';
+  }
+
+  // Barra de carga sobre la capacidad; con 'suma' se resalta lo que agrega un cambio
+  function medidor(h, cap, suma = 0) {
+    const total = h + suma;
+    const tope = Math.max(cap, 1);
+    const base = Math.min(h, tope) / tope * 100;
+    const extra = (Math.min(total, tope) - Math.min(h, tope)) / tope * 100;
+    return `<span class="dev-medidor ${estadoCarga(total, cap)}" title="${total} h de clase; sus cursos tienen ${cap} bloques en la semana">
+      <span class="dev-medidor-pista"><span style="width:${base}%"></span>${extra > 0 ? `<span class="suma" style="width:${extra}%"></span>` : ''}</span>
+      <b>${total}</b><small>/${cap}</small></span>`;
+  }
+
+  const sigueJefe = (curso, f) => ORIENTACION.includes(f.asignatura) && !curso.parvulo;
+  const fichaCurso = c => `${c.nivel.split(' ')[0]}${c.seccion}`;
+
+  // Selección del panel: { curso, i, s } (asignatura y docente de la co-docencia) o { curso, jefe }
+  function seleccionAsignacion(curso, filas) {
+    let sel = UI.sel && UI.sel.curso === curso.id ? UI.sel : null;
+    if (sel && sel.jefe && curso.parvulo) sel = null;
+    if (sel && !sel.jefe) {
+      const f = filas[sel.i];
+      if (!f) sel = null;
+      else if (sigueJefe(curso, f)) sel = { curso: curso.id, jefe: true };
+      else if (sel.s >= f.docentes.length) sel = { ...sel, s: 0 };
+    }
+    const primera = filas.findIndex(f => !sigueJefe(curso, f));
+    UI.sel = sel || (primera >= 0 ? { curso: curso.id, i: primera, s: 0 } : { curso: curso.id, jefe: true });
+    return UI.sel;
+  }
+
+  function htmlFichasCursos(editados) {
+    return `<div class="dev-cursos" role="group" aria-label="Curso">${DATOS.ciclos.map(ciclo => {
+      const lista = CURSOS.filter(c => c.ciclo === ciclo.id);
+      if (!lista.length) return '';
+      return `<div class="dev-cursos-fila"><span>${esc(ciclo.nombre)}</span><div>${lista.map(c => {
+        const cambiado = editados.has(c.id);
+        return `<button type="button" class="dev-curso-ficha" data-dev="asig-curso" data-curso-dev="${esc(c.id)}" aria-pressed="${c.id === UI.curso}"
+          data-foco="curso|${esc(c.id)}" title="${esc(c.nombre)}${cambiado ? ' · con cambios' : ''}" aria-label="${esc(c.nombre)}${cambiado ? ', con cambios' : ''}">
+          ${esc(fichaCurso(c))}${cambiado ? '<span class="dev-curso-marca" aria-hidden="true"></span>' : ''}</button>`;
+      }).join('')}</div></div>`;
+    }).join('')}</div>`;
+  }
+
   function htmlAsignacion() {
     if (!cursoPorId.has(UI.curso)) UI.curso = CURSOS[0].id;
     const curso = cursoPorId.get(UI.curso);
-    const { mapa } = calc();
+    const { mapa, carga, cambios } = calc();
     const filas = INST.malla[curso.id];
-    const editadosCurso = new Set(calc().cambios.filter(c => c.curso).map(c => c.curso));
-    const horas = filas.reduce((s, f) => s + f.horas, 0);
-    const franjas = (INST.franjas[curso.nivel] || []);
-
-    const cuerpoTabla = filas.map((f, i) => {
-      const info = infoAsig(f.asignatura);
-      const sigueJefe = ORIENTACION.includes(f.asignatura) && !curso.parvulo;
-      const editada = filaEditada(curso.id, i, mapa);
-      const selects = f.docentes.map((d, s) => pickerDocente({
-        campo: 'asignar', valor: d, etiqueta: `${info.nombre}, docente ${s + 1}`, foco: `asignar|${i}|${s}`, deshabilitado: sigueJefe,
-        datos: { 'curso-dev': curso.id, i, s, excluir: JSON.stringify(f.docentes.filter((x, j) => j !== s).map(x => [x, 'ya está en esta co-docencia'])) },
-      })).join('');
-      const original = BASE.malla[curso.id][i].docentes.join(' y ');
-      return `
-        <tr class="${editada ? 'dev-editado' : ''}">
-          <td><span class="asig"><span class="punto cat-${info.cat}"></span><span>${esc(info.nombre)}${info.nombre !== f.asignatura ? `<small class="dev-tenue"> · ${esc(f.asignatura)}</small>` : ''}</span></span></td>
-          <td class="num">${f.horas}</td>
-          <td><div class="dev-docentes">${selects}</div>
-            ${sigueJefe ? '<small class="dev-tenue">Sigue a la jefatura del curso</small>' : ''}
-            ${editada && !sigueJefe ? `<small class="dev-tenue">Original: ${esc(original)}</small>` : ''}
-            ${f.docentes.length > 1 ? '<small class="dev-tenue">Co-docencia: dos docentes en el mismo bloque</small>' : ''}</td>
-          <td>${esc(nombreEspacio(f.espacio))}</td>
-        </tr>`;
-    }).join('') + franjas.map((f, k) => `
-        <tr class="dev-fila-franja">
-          <td><span class="asig"><span class="punto cat-electivo"></span>Franja ${k + 1} · Electivos</span></td>
-          <td class="num">6</td>
-          <td><span class="dev-tenue">${f.grupos.length} electivos con ${[...new Set(f.grupos.map(g => g.docente))].map(esc).join(', ')}</span>
-            <button type="button" class="enlace" data-dev="seccion" data-valor="electivos">Editar en Electivos</button></td>
-          <td>Salas de electivos</td>
-        </tr>`).join('');
+    const sel = seleccionAsignacion(curso, filas);
+    const editados = new Set(cambios.filter(c => c.curso).map(c => c.curso));
+    const franjas = INST.franjas[curso.nivel] || [];
+    const horas = filas.reduce((s, f) => s + f.horas, 0) + franjas.length * 6;
+    const horasJefe = filas.filter(f => sigueJefe(curso, f)).reduce((s, f) => s + f.horas, 0);
+    const quien = t => `<span class="dev-asig-doc"><span>${esc(t)}</span>${medidor(carga.get(t) || 0, capacidad(t))}</span>`;
 
     const jefeEditado = !curso.parvulo && INST.jefes[curso.id] !== mapa.get(BASE.jefes[curso.id]);
+    const filaJefe = curso.parvulo ? '' : `
+      <button type="button" class="dev-asig-fila dev-asig-jefe${jefeEditado ? ' editada' : ''}" data-dev="asig-sel" data-valor="jefe"
+              aria-pressed="${Boolean(sel.jefe)}" data-foco="asig|jefe">
+        <span class="dev-asig-icono">${ICONOS.persona}</span>
+        <span class="dev-asig-nombre">Profesor/a jefe${jefeEditado ? '<span class="dev-asig-marca">cambiado</span>' : ''}<small>incluye Orientación (${horasJefe} h)</small></span>
+        <span class="dev-asig-h"></span>
+        <span class="dev-asig-quien">${quien(INST.jefes[curso.id])}</span>${ICONOS.der}
+      </button>`;
+
+    const lista = filas.map((f, i) => {
+      if (sigueJefe(curso, f)) return '';
+      const info = infoAsig(f.asignatura);
+      const editada = filaEditada(curso.id, i, mapa);
+      return `
+        <button type="button" class="dev-asig-fila${editada ? ' editada' : ''}" data-dev="asig-sel" data-valor="${i}"
+                aria-pressed="${!sel.jefe && sel.i === i}" data-foco="asig|${i}">
+          <span class="dev-asig-icono"><span class="punto cat-${info.cat}"></span></span>
+          <span class="dev-asig-nombre">${esc(info.nombre)}${editada ? '<span class="dev-asig-marca">cambiado</span>' : ''}${f.espacio !== 'Aula' ? `<small>${esc(nombreEspacio(f.espacio))}</small>` : ''}</span>
+          <span class="dev-asig-h">${f.horas} h</span>
+          <span class="dev-asig-quien">${f.docentes.map(quien).join('')}</span>${ICONOS.der}
+        </button>`;
+    }).join('');
+
+    const electivos = franjas.length ? `
+      <p class="dev-asig-sep">Electivos de ${esc(nombreNivel(curso.nivel))} ·
+        <button type="button" class="enlace" data-dev="seccion" data-valor="electivos">se editan en Electivos</button></p>
+      ${franjas.map((fr, k) => `
+        <div class="dev-asig-franja"><span class="punto cat-electivo"></span><b>Franja ${k + 1}</b>
+          <span>${[...new Set(fr.grupos.map(g => g.docente))].map(esc).join(' · ')}</span><span class="dev-tenue">6 h</span></div>`).join('')}` : '';
+
     return `
-      <section class="seccion">
-        <div class="dev-barra-curso">
-          <div class="dev-campo"><span>Curso</span>
-            ${picker({ tipo: 'curso', campo: 'curso', valor: curso.id, texto: curso.nombre, etiqueta: 'Curso', foco: 'curso', clase: 'grande' })}</div>
-          <div class="cabecera-acciones">
-            <button type="button" class="boton-icono" data-dev="curso-paso" data-valor="-1" aria-label="Curso anterior">${ICONOS.izq}</button>
-            <button type="button" class="boton-icono" data-dev="curso-paso" data-valor="1" aria-label="Curso siguiente">${ICONOS.der}</button>
+      <section class="seccion dev-asignacion">
+        ${htmlFichasCursos(editados)}
+        <div class="dev-asig">
+          <div class="dev-asig-lado">
+            <div class="dev-asig-curso">
+              <button type="button" class="boton-icono" data-dev="curso-paso" data-valor="-1" aria-label="Curso anterior">${ICONOS.izq}</button>
+              <h2>${esc(curso.nombre)}</h2>
+              <button type="button" class="boton-icono" data-dev="curso-paso" data-valor="1" aria-label="Curso siguiente">${ICONOS.der}</button>
+              ${editados.has(curso.id) ? '<span class="dev-pildora acento"><span class="dev-punto"></span>Curso con cambios</span>' : ''}
+            </div>
+            <p class="cabecera-meta"><span><b>${horas}</b> horas semanales</span>
+              <span><b>${curso.jornada.reduce((s, j) => s + j, 0)}</b> bloques de jornada</span></p>
+            <div class="dev-asig-lista">
+              ${filaJefe}
+              <p class="dev-asig-sep">Asignaturas · elige una para cambiar su docente</p>
+              ${lista}${electivos}
+            </div>
           </div>
-          ${curso.parvulo ? '' : `
-          <div class="dev-campo${jefeEditado ? ' dev-editado' : ''}"><span>Profesor/a jefe</span>
-            ${pickerDocente({ campo: 'jefe', valor: INST.jefes[curso.id], etiqueta: 'Profesor/a jefe', foco: 'jefe', datos: { 'curso-dev': curso.id } })}</div>`}
+          ${htmlPanelAsignacion(curso, filas, sel, horasJefe)}
         </div>
-        <p class="cabecera-meta"><span><b>${horas + franjas.length * 6}</b> horas semanales</span>
-          <span><b>${curso.jornada.reduce((s, j) => s + j, 0)}</b> bloques de jornada</span>
-          ${editadosCurso.has(curso.id) ? '<span class="dev-pildora acento"><span class="dev-punto"></span>Curso con cambios</span>' : ''}</p>
-        <div class="tabla-marco"><table class="tabla dev-tabla">
-          <thead><tr><th>Asignatura</th><th class="num">Horas</th><th>Docente(s)</th><th>Espacio</th></tr></thead>
-          <tbody>${cuerpoTabla}</tbody>
-        </table></div>
-        <p class="nota">Las horas y la jornada de cada curso no se editan: así cada curso sigue cubriendo su malla completa. Al cambiar la jefatura, la Orientación del curso pasa al nuevo profesor/a jefe (lo exige la auditoría). Cada docente muestra sus horas en grilla; después de cada cambio se comprueba si todavía existe un horario factible.</p>
+        <p class="nota">Las horas y la jornada de cada curso no se editan: así cada curso sigue cubriendo su malla completa. Al cambiar la jefatura, la Orientación del curso pasa al nuevo profesor/a jefe (lo exige la auditoría). Después de cada cambio se comprueba si todavía existe un horario factible.</p>
       </section>`;
+  }
+
+  function htmlPanelAsignacion(curso, filas, sel, horasJefe) {
+    const { mapa, carga } = calc();
+    const f = sel.jefe ? null : filas[sel.i];
+    const actual = sel.jefe ? INST.jefes[curso.id] : f.docentes[sel.s];
+    const original = mapa.get(sel.jefe ? BASE.jefes[curso.id] : BASE.malla[curso.id][sel.i].docentes[sel.s]);
+    const h = sel.jefe ? horasJefe : f.horas;
+    const companeros = sel.jefe ? [] : f.docentes.filter((_, j) => j !== sel.s);
+    const docente = INST.docentes.find(d => d.nombre === actual);
+    const depto = docente ? docente.departamento : null;
+    const ahora = carga.get(actual) || 0;
+    const cap = capacidad(actual);
+    const e = estadoCarga(ahora, cap);
+    const titulo = sel.jefe ? 'Profesor/a jefe' : infoAsig(f.asignatura).nombre;
+
+    const candidatos = INST.docentes.filter(d => d.nombre !== actual && !companeros.includes(d.nombre))
+      .map(d => ({ d, h0: carga.get(d.nombre) || 0, cap: capacidad(d.nombre, curso.id) }))
+      .sort((a, b) => a.h0 - b.h0 || a.d.nombre.localeCompare(b.d.nombre, 'es'));
+    const mismos = candidatos.filter(c => c.d.departamento === depto);
+    const otros = candidatos.filter(c => c.d.departamento !== depto);
+    const htmlCandidato = ({ d, h0, cap: capC }) => {
+      const ec = estadoCarga(h0 + h, capC);
+      return `
+        <button type="button" class="dev-cand" data-dev="asig-elegir" data-docente-dev="${esc(d.nombre)}" data-foco="cand|${esc(d.nombre)}">
+          <span class="dev-cand-nombre">${esc(d.nombre)}<small>${d.nombre === original ? 'Docente original' : esc(resumenClases(d.nombre))}</small></span>
+          <span class="dev-cand-carga"><span>${h0} → <b>${h0 + h}</b> h</span>${medidor(h0, capC, h)}</span>
+          <span class="dev-estado ${ec}">${TEXTO_CARGA[ec]}</span>
+        </button>`;
+    };
+
+    return `
+      <aside class="dev-asig-panel" aria-label="Docente de ${esc(titulo)}">
+        <div class="dev-asig-panel-cab">
+          <span class="eyebrow">${esc(curso.nombre)}</span>
+          <h3>${sel.jefe ? '' : `<span class="punto cat-${infoAsig(f.asignatura).cat}"></span>`}${esc(titulo)}</h3>
+          <p>${sel.jefe
+            ? `El profesor/a jefe también dicta la Orientación del curso: quien elijas suma ${h} h.`
+            : `${h} h a la semana · ${esc(nombreEspacio(f.espacio))}${f.docentes.length > 1 ? ' · co-docencia: los dos docentes están en el mismo bloque' : ''}`}</p>
+          ${!sel.jefe && f.docentes.length > 1 ? `<div class="dev-asig-sub" role="group" aria-label="Docente de la co-docencia">${f.docentes.map((t, s) => `
+            <button type="button" data-dev="asig-sub" data-valor="${s}" aria-pressed="${s === sel.s}" data-foco="sub|${s}">Docente ${s + 1} · ${esc(t)}</button>`).join('')}</div>` : ''}
+        </div>
+        <div class="dev-asig-panel-sec">
+          <span class="eyebrow">Dicta ahora</span>
+          <p class="dev-asig-actual"><b>${esc(actual)}</b>${depto ? `<span class="dev-tenue">${esc(APP.nombreDepartamento(depto))}</span>` : ''}</p>
+          <div class="dev-segmentos ${e}" style="--n:${Math.max(cap, 1)}" role="img" aria-label="${ahora} de ${cap} bloques ocupados">
+            ${Array.from({ length: Math.max(cap, 1) }, (_, k) => `<i${k < ahora ? ' class="on"' : ''}></i>`).join('')}</div>
+          <p class="dev-asig-cuenta"><span><b>${ahora} de ${cap}</b> bloques ocupados</span>
+            <span class="dev-estado ${e}">${ahora > cap ? `le sobran ${ahora - cap}` : `le quedan ${cap - ahora} libres`}</span></p>
+          <div class="dev-asig-clases">${clasesDe(actual).map(x => (x.curso
+            ? `<button type="button" class="dev-asig-clase" data-dev="asig-curso" data-curso-dev="${esc(x.curso)}" title="Ver ${esc(x.texto)}">${esc(x.texto)} <b>${x.h} h</b></button>`
+            : `<span class="dev-asig-clase">${esc(x.texto)} <b>${x.h} h</b></span>`)).join('')}</div>
+          ${original && original !== actual ? `<p class="nota">Antes: <b>${esc(original)}</b> ·
+            <button type="button" class="enlace" data-dev="asig-elegir" data-docente-dev="${esc(original)}">volver al original</button></p>` : ''}
+        </div>
+        <div class="dev-asig-panel-sec">
+          <span class="eyebrow">Cambiar por${depto ? ` · ${esc(APP.nombreDepartamento(depto))}` : ''}</span>
+          <div class="dev-cand-lista">${mismos.map(htmlCandidato).join('') || '<p class="nota">No hay otros docentes en este departamento.</p>'}</div>
+          ${otros.length ? `<button type="button" class="enlace dev-asig-otros" data-dev="asig-otros" aria-expanded="${UI.otrosDeptos}" data-foco="asig-otros">
+            ${UI.otrosDeptos ? 'Ocultar' : 'Ver'} docentes de otros departamentos (${otros.length})</button>` : ''}
+          ${UI.otrosDeptos && otros.length ? `<div class="dev-cand-lista">${otros.map(htmlCandidato).join('')}</div>` : ''}
+          <p class="nota">Ordenados de menor a mayor carga. En la barra, la parte clara son las horas que suma el cambio. El número tras la barra son los bloques de la semana en que sus cursos tienen clase: no puede dictar más que eso.</p>
+        </div>
+      </aside>`;
   }
 
   // ===========================================================================
@@ -2564,6 +2724,29 @@
         const i = CURSOS.findIndex(c => c.id === UI.curso);
         UI.curso = CURSOS[(i + Number(b.dataset.valor) + CURSOS.length) % CURSOS.length].id;
         refrescar();
+        break;
+      }
+      case 'asig-curso': UI.curso = b.dataset.cursoDev; refrescar(); break;
+      case 'asig-sel':
+        UI.sel = b.dataset.valor === 'jefe' ? { curso: UI.curso, jefe: true } : { curso: UI.curso, i: Number(b.dataset.valor), s: 0 };
+        refrescar();
+        // En pantallas angostas el panel queda bajo la lista: se lleva a la vista
+        if (window.matchMedia('(max-width: 979px)').matches) {
+          const p = $('.dev-asig-panel', panel);
+          if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        break;
+      case 'asig-sub': UI.sel = { ...UI.sel, s: Number(b.dataset.valor) }; refrescar(); break;
+      case 'asig-otros': UI.otrosDeptos = !UI.otrosDeptos; refrescar(); break;
+      case 'asig-elegir': {
+        const sel = UI.sel;
+        const docente = b.dataset.docenteDev;
+        if (!sel || sel.curso !== UI.curso) break;
+        const f = sel.jefe ? null : INST.malla[UI.curso][sel.i];
+        const antes = sel.jefe ? INST.jefes[UI.curso] : f.docentes[sel.s];
+        const que = sel.jefe ? 'Jefatura' : infoAsig(f.asignatura).nombre;
+        const ok = sel.jefe ? aplicar('jefe', UI.curso, docente) : aplicar('asignar', UI.curso, sel.i, sel.s, docente);
+        if (ok && antes !== docente) avisar(`${que} de ${nombreCurso(UI.curso)}: ${antes} → ${docente}${sel.jefe ? ' (también la Orientación)' : ''}. Si fue sin querer, usa Deshacer.`);
         break;
       }
       case 'agregar-grupo': { const [nivel, k] = idGrupo(b.dataset.id); aplicar('agregarGrupo', nivel, k); break; }

@@ -596,11 +596,14 @@ def condiciones_necesarias():
     for t, bloques in carga.items():
         libres = set().union(*(inst.celda[c].keys() for c in cursos[t])) - fijas[t]
         if bloques > len(libres):
+            falta = bloques - len(libres)
             razones.append({
                 'tipo': 'carga', 'docente': t,
-                'texto': f'{t} debe dictar {bloques} bloques de clase, pero sus cursos solo tienen {len(libres)} '
-                         f'bloques de jornada en que está libre{" (descontando sus electivos)" if fijas[t] else ""}: '
-                         f'le sobran {bloques - len(libres)}.',
+                'texto': f'{t} tiene {bloques} bloques de clase asignados, pero en la semana solo hay {len(libres)} '
+                         f'bloques en que podría dictarlos (los bloques en que sus cursos tienen clase'
+                         f'{" y no tiene un electivo" if fijas[t] else ""}). Como no puede dictar dos clases a la vez, '
+                         f'{"quedan" if falta > 1 else "queda"} {falta} bloque{"s" if falta > 1 else ""} sin lugar: hay que quitarle al menos {falta} bloque{"s" if falta > 1 else ""} '
+                         f'o pasárselo{"s" if falta > 1 else ""} a otro docente.',
             })
     return razones
 
