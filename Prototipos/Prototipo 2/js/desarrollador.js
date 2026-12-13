@@ -31,6 +31,20 @@
   const CURSOS = DATOS.cursos;
   const cursoPorId = new Map(CURSOS.map(c => [c.id, c]));
   const ORIENTACION = ['Orientación', 'Orientación / Tecnología'];   // siguen al profesor/a jefe
+  // Este archivo se carga recién al activar el modo desarrollador, así que puede ser más nuevo que la
+  // hoja de estilos de la página (pestaña abierta durante un cambio o hoja en caché). Si la hoja no es
+  // la versión que espera, se pide de nuevo; la vieja se quita cuando llega la nueva (sin parpadeo).
+  // Sube VERSION_ESTILOS junto con --version-estilos (css/estilos.css) al agregar estilos de esta pestaña.
+  const VERSION_ESTILOS = '2';
+  (() => {
+    const hoja = document.querySelector('link[rel="stylesheet"][href*="estilos.css"]');
+    const version = getComputedStyle(document.documentElement).getPropertyValue('--version-estilos').trim();
+    if (!hoja || version === VERSION_ESTILOS) return;
+    const nueva = hoja.cloneNode();
+    nueva.href = `css/estilos.css?v=${Date.now()}`;
+    nueva.addEventListener('load', () => hoja.remove(), { once: true });
+    hoja.after(nueva);
+  })();
   const CLAVES = { instancia: 'mmdd-dev-instancia', base: 'mmdd-dev-base', resolver: 'mmdd-dev-resolver', comparar: 'mmdd-dev-comparar', ejecuciones: 'mmdd-dev-ejecuciones', resultado: 'mmdd-dev-resultado' };
 
   // ===========================================================================

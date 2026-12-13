@@ -49,6 +49,8 @@
   --radio: 6px;
   --gutter: clamp(16px, 2.4vw, 32px);
   --ancho-selector: 16.5rem;
+  /* Versión de esta hoja: js/desarrollador.js la compara con VERSION_ESTILOS (súbelas juntas) */
+  --version-estilos: 2;
   color-scheme: light;
 }
 
